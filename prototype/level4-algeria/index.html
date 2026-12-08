@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向美国复仇 · 第4关 阿尔及利亚 1815–1816 原型</title>
+<style>
+* { box-sizing: border-box;}
+html, body { margin: 0; padding: 0;}
+body {
+font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+background: #141a22; color: #e8e2d4; line-height: 1.5;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 12px;}
+h1 { font-size: 20px; margin: 4px 0 2px;}
+.sub { color: #a9b2c0; font-size: 13px; margin-bottom: 10px;}
+.hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px;}
+.res { background: #1e2733; border: 1px solid #334154; border-radius: 10px; padding: 8px; min-width: 0;}
+.res.label { font-size: 12px; color: #a9b2c0;}
+.res.val { font-size: 22px; font-weight: 700;}
+.bar { height: 6px; background: #0d1117; border-radius: 3px; overflow: hidden;}
+.bar > div { height: 100%; background: #c9a227;}
+.res.low.val { color: #ff7b72;}
+.meta { background: #1e2733; border: 1px solid #334154; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; overflow-wrap: anywhere;}
+.panel { background: #1a222d; border: 1px solid #2c3949; border-radius: 12px; padding: 10px; margin-bottom: 10px;}
+.panel h2 { font-size: 15px; margin: 0 0 8px;}
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;}
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid #3d4f66; background: #232f3f; color: #e8e2d4; padding: 9px 10px; text-align: left; overflow-wrap: anywhere;}
+button:hover { border-color: #c9a227;}
+button.selected { background: #4a3d14; border-color: #c9a227;}
+button:disabled { opacity:.45; cursor: not-allowed;}
+button.fx { display: block; font-size: 12px; color: #a9b2c0; margin-top: 2px;}
+.card { width: 100%; margin-bottom: 8px;}
+.card.ready { border-color: #7ee787; background: #17301f;}
+.big { width: 100%; text-align: center; font-size: 17px; font-weight: 700; background: #7a1f1f; border-color: #b23a3a; padding: 13px;}
+.big:disabled { background: #3a3f47; border-color: #555;}
+.log { font-size: 13px; max-height: 220px; overflow-y: auto; overflow-wrap: anywhere;}
+.log div { padding: 3px 0; border-bottom: 1px solid #26313f;}
+.choice { border-color: #c9a227; background: #2c2510;}
+.end { font-size: 16px;}
+.small { font-size: 12px; color: #a9b2c0;}
+@media (max-width: 430px) {
+.hud { grid-template-columns: repeat(2, minmax(0, 1fr));}
+.actions { grid-template-columns: minmax(0, 1fr);}
+h1 { font-size: 18px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>向美国复仇 · 第 4 关：阿尔及利亚 1815–1816</h1>
+<div class="sub">正常难度 · 63 回合（10 天/回合）+ 复仇尾声。活到 1816 年 12 月 23 日第二份条约，阿尔及尔不能被炮轰、迪伊不能被废黜。</div>
+<div id="app"></div>
+</div>
+
+<script>
+"use strict";
+/* ===== 规则引擎（与 simulator/level4/sim.py 同一套数值：
+   炮轰 T51、评级线 280/231、最优合计 330） ===== */
+var NUM_TURNS = 63;
+var ACTIONS = {
+internal: [
+{id:"tax", name:"征收贡金与商税", fx:[7,-2,0,0]},
+{id:"relief", name:"赈济贫民与修缮水井", fx:[-6,7,0,0]},
+{id:"appease", name:"安抚禁卫军发饷", fx:[-5,3,1,0], note:"T21 禁卫军骚动：发饷 ≥3 次可免被废黜"},
+{id:"privateer_tax", name:"整顿私掠税入", fx:[6,0,0,-1], note:"旗舰牌后金钱只 +3"},
+{id:"grain", name:"囤积粮食与火药", fx:[-4,2,1,0]}
+],
+military: [
+{id:"drill", name:"操练禁卫军与炮手", fx:[-3,0,4,0]},
+{id:"repair_fort", name:"修缮港口炮台", fx:[-5,1,2,0], note:"炮台 +1（上限 5）；修好是旗舰牌的前提"},
+{id:"keep_flagship", name:"马舒达号留港待命", fx:[-2,0,1,0], note:"旗舰不单独出海，是旗舰牌的前提"},
+{id:"patrol", name:"地中海护航巡逻", fx:[-3,2,3,0], note:"25% 被伏击军事 −5；旗舰在时缴获 +2"},
+{id:"hide_ships", name:"藏船布日与奥兰", fx:[-3,0,1,0], note:"无即时回报。若英荷舰队真敢炮轰阿尔及尔，一座空无一船的港口……布日与奥兰的船，或许另有用途。"}
+],
+diplo: [
+{id:"contact", name:"联络突尼斯与的黎波里", fx:[-3,0,1,3]},
+{id:"ottoman", name:"向奥斯曼宗主求援", fx:[-4,0,2,2]},
+{id:"negotiate", name:"与美方试探谈判", fx:[2,-1,0,3], note:"20% 谈崩外交 −4"},
+{id:"europe", name:"联络欧洲中立国", fx:[-2,3,0,2]},
+{id:"intel", name:"情报网与假情报", fx:[-3,0,1,2]}
+]
+};
+var CAT_NAMES = {internal:"内政", military:"军事", diplo:"外交"};
+var RES_NAMES = ["金钱","民心","军事","外交"];
+var SHOCKS = [
+[0.15, "风暴沉船", [-5,0,0,0]],
+[0.25, "疫病蔓延", [0,-4,-3,0]],
+[0.32, "俘获商船", [5,1,0,0]],
+[0.39, "志愿者来投", [0,1,3,0]],
+[0.47, "士兵逃亡", [0,-2,-4,0]]
+];
+var ACTION_BY_ID = {}, ACTION_CATEGORY = {};
+Object.keys(ACTIONS).forEach(function (cat) {
+ACTIONS[cat].forEach(function (a) { ACTION_BY_ID[a.id] = a; ACTION_CATEGORY[a.id] = cat;});
+});
+
+function turnDate(turn) {
+var d = new Date(Date.UTC(1815, 3, 7));
+d.setUTCDate(d.getUTCDate() + (turn - 1) * 10);
+return d;
+}
+function dateStr(turn) {
+var d = turnDate(turn);
+return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2)
++ "-" + ("0" + d.getUTCDate()).slice(-2);
+}
+function isSummer(turn) {
+var m = turnDate(turn).getUTCMonth() + 1;
+return m >= 6 && m <= 8;
+}
+function upkeep(turn) {
+if (turn >= 49) return [-4,-2,-2,-2];
+if (turn >= 32) return [-4,-1,-2,-2];
+if (isSummer(turn)) return [-3,-2,-2,-1];
+return [-3,-1,-2,-1];
+}
+
+function freshState() {
+return {
+turn: 1, money: 55, people: 50, army: 45, diplo: 20,
+fort: 2,
+flagshipSafe: false, fortRepaired: false, refusedUltimatum: false,
+flagshipLost: false, contacts: 0, hidePrep: 0, appeaseCount: 0,
+usPause: 0,
+cards: {flagship: false, alliance: false, hide_port: false},
+bombarded: false, rescueUsed: false,
+alive: true, deathTurn: null, deathCause: null,
+phase: "main", epilogueStep: 0, epilogueChoice: null,
+epilogueGrade: null, epilogueScore: 0,
+log: ["1815 年 4 月 7 日：奥马尔·阿迦靠政变继位迪伊。你是阿尔及尔的统治者——活过原本的命运。"]
+};
+}
+function apply(s, fx) { s.money += fx[0]; s.people += fx[1]; s.army += fx[2]; s.diplo += fx[3];}
+function clamp(s) {
+s.money = Math.min(100, s.money); s.people = Math.min(100, s.people);
+s.army = Math.min(100, s.army); s.diplo = Math.min(100, s.diplo);
+}
+function totalScore(s) { return s.money + s.people + s.army + s.diplo;}
+function gradeOf(s) {
+var total = totalScore(s), g;
+if (total >= 280) g = 2; else if (total >= 231) g = 1; else g = 0;
+if (s.money < 1 || s.people < 20 || s.army < 20 || s.diplo < 20) g = Math.max(0, g - 1);
+return ["根基不稳", "勉强稳住", "根基已固"][g];
+}
+
+function cardReady(s, card) {
+if (s.cards[card]) return false;
+if (card === "flagship")
+return s.flagshipSafe && s.fortRepaired && s.army >= 40 && s.refusedUltimatum;
+if (card === "alliance")
+return s.cards.flagship && s.contacts >= 2 && s.money >= 30 && s.people >= 50;
+if (card === "hide_port")
+return s.cards.flagship && s.hidePrep >= 3 && s.fort <= 3
+&& s.turn <= 51 && !s.bombarded;
+return false;
+}
+function playCard(s, card) {
+if (!cardReady(s, card)) return false;
+s.cards[card] = true;
+if (card === "flagship") {
+s.usPause = 2;
+apply(s, [3,5,8,0]);
+s.log.unshift("打出：旗舰保卫战——马舒达号活过 1815 年 6 月，迪凯特丢了决定性胜利，美军攻势暂停 2 回合。金钱 +3、民心 +5、军事 +8。此后每 4 回合旗舰可能扩编，苦战损失减轻。");
+}
+if (card === "alliance") {
+apply(s, [-15,0,25,3]);
+s.log.unshift("打出：巴巴里联盟——三城联合舰队，金钱 −15、军事 +25、外交 +3。此后每 6 回合联盟续供（金钱 −1、军事 +2）。");
+}
+if (card === "hide_port") {
+apply(s, [-2,-4,5,0]);
+s.log.unshift("打出隐藏牌：空港藏船——舰队悄悄去了布日与奥兰，金钱 −2、民心 −4、军事 +5。英荷舰队若来炮轰，港口是空的。");
+}
+clamp(s);
+return true;
+}
+
+function die(s, cause) { s.alive = false; s.deathTurn = s.turn; s.deathCause = cause;}
+function battle(s, needGood, needOk, goodFx, okFx, badFx, floor) {
+if (floor != null && s.army < floor) {
+s.bombarded = true; die(s, "overrun"); return "overrun";
+}
+if (s.army >= needGood) { apply(s, goodFx); return "good";}
+if (s.army >= needOk) {
+var fx = okFx.slice();
+if (s.cards.flagship) fx[2] += 2;
+apply(s, fx); return "ok";
+}
+apply(s, badFx); return "bad";
+}
+
+function runEvent(s, choiceRefuse) {
+var t = s.turn, r;
+if (t === 1) { apply(s, [0,-3,2,-2]); s.log.unshift("奥马尔·阿迦政变继位迪伊，禁卫军不稳：民心 −3、军事 +2、外交 −2。"); return "omar_coup";}
+if (t === 5) { apply(s, [0,-2,0,-2]); s.log.unshift("迪凯特带 10 艘战舰从纽约出发：民心 −2、外交 −2。"); return "decatur_sails";}
+if (t === 7) {
+if (choiceRefuse) {
+s.refusedUltimatum = true; apply(s, [0,3,0,-2]);
+s.log.unshift("你拒绝了迪凯特的最后通牒：交出俘虏、废除纳贡——绝不接受。民心 +3、外交 −2。这是旗舰牌的前提。");
+return "refuse_ultimatum";
+}
+die(s, "forced_treaty"); return "forced_treaty";
+}
+if (t === 8) {
+if (s.cards.flagship) {
+apply(s, [0,4,-2,0]);
+s.log.unshift("加塔角海战：马舒达号在港，迪凯特扑了空。民心 +4、军事 −2。");
+return "gata_flagship_saved";
+}
+r = battle(s, 50, 40, [0,4,-2,0], [0,-2,-5,0], [0,-6,-8,0]);
+if (r === "bad") s.flagshipLost = true;
+s.log.unshift("加塔角海战：" + ({good:"击退美舰，民心 +4。", ok:"苦战后撤，民心 −2、军事 −5。", bad:"马舒达号被俘，旗舰丢了！民心 −6、军事 −8。"}[r]));
+return "gata_" + r;
+}
+if (t === 9) {
+if (s.usPause > 0) {
+s.log.unshift("迪凯特兵临阿尔及尔——但美军攻势暂停，舰队在港外徘徊，未敢动手。");
+return "decatur_paused";
+}
+apply(s, [-4,-4,0,-3]);
+s.log.unshift("迪凯特兵临阿尔及尔，城中人心惶惶：金钱 −4、民心 −4、外交 −3。");
+return "decatur_at_algiers";
+}
+if (t === 10) {
+if (s.flagshipLost || !s.cards.flagship) {
+die(s, "forced_treaty"); return "forced_treaty";
+}
+apply(s, [0,2,0,2]);
+s.log.unshift("格里埃号上的被迫签约没有发生：旗舰还在，迪凯特只能空手而归。民心 +2、外交 +2。");
+return "treaty_avoided";
+}
+if (t === 15) { apply(s, [-4,-2,0,0]); s.log.unshift("同时与西班牙、荷兰、普鲁士、丹麦、俄国、那不勒斯开战：金钱 −4、民心 −2。"); return "six_wars";}
+if (t === 21) {
+if ((s.people < 25 || s.money < 5) && s.appeaseCount < 3) {
+die(s, "deposed"); return "deposed";
+}
+apply(s, [0,-3,0,0]);
+s.log.unshift("禁卫军骚动：人心浮动，但迪伊还坐得稳。民心 −3。");
+return "janissary_unrest";
+}
+if (t === 26) { apply(s, [-4,-3,0,0]); s.log.unshift("冬季补给困难：金钱 −4、民心 −3。"); return "winter_supply";}
+if (t === 32) { apply(s, [-3,0,0,-2]); s.log.unshift("欧洲列强在维也纳会议后反要英荷来谈判：金钱 −3、外交 −2。此后战争消耗全面加重。"); return "europe_pressure";}
+if (t === 36) {
+if (s.diplo >= 45) { apply(s, [3,2,0,2]); s.log.unshift("春季谈判占了上风：金钱 +3、民心 +2、外交 +2。"); return "spring_talks_good";}
+apply(s, [0,-2,0,-3]); s.log.unshift("春季谈判破裂：民心 −2、外交 −3。"); return "spring_talks_failed";
+}
+if (t === 42) {
+if (s.cards.flagship) { apply(s, [2,3,0,0]); s.log.unshift("私掠船队仍有战果：金钱 +2、民心 +3。"); return "privateer_success";}
+apply(s, [-3,-4,-3,0]); s.log.unshift("私掠船队损失惨重：金钱 −3、民心 −4、军事 −3。"); return "privateer_losses";
+}
+if (t === 49) { apply(s, [0,-3,0,-2]); s.log.unshift("英荷联合舰队在地中海集结：民心 −3、外交 −2。此后战争消耗全面加重。"); return "fleet_gathering";}
+if (t === 51) {
+if (s.cards.hide_port) {
+if (s.army < 20) { s.bombarded = true; die(s, "bombarded"); return "bombarded";}
+apply(s, [6,8,-4,5]);
+s.log.unshift("1816 年 8 月 27 日英荷舰队炮轰阿尔及尔——却发现港口是空的！藏在布日与奥兰的舰队完好无损，炮口没东西可打，英荷只能谈判：金钱 +6、民心 +8、军事 −4、外交 +5。阿尔及尔守住了！");
+return "empty_port";
+}
+if (s.cards.alliance) {
+apply(s, [0,5,-5,0]);
+s.log.unshift("1816 年 8 月 27 日英荷舰队炮轰阿尔及尔——三城联合舰队的威慑让炮轰没敢打满全程：民心 +5、军事 −5。阿尔及尔守住了！");
+return "alliance_deters";
+}
+s.bombarded = true; die(s, "bombarded");
+return "bombarded";
+}
+if (t === 56) {
+if (s.cards.alliance) { apply(s, [2,3,0,0]); s.log.unshift("联盟舰队顶住了炮轰后的封锁与谈判：金钱 +2、民心 +3。"); return "alliance_holds";}
+apply(s, [-3,-4,-3,0]); s.log.unshift("炮轰后的封锁与谈判步步紧逼：金钱 −3、民心 −4、军事 −3。"); return "blockade_pressure";
+}
+if (t === 60) {
+if (s.diplo >= 50) { apply(s, [4,0,0,3]); s.log.unshift("第二份条约的谈判试探对你有利：金钱 +4、外交 +3。"); return "treaty_talks_good";}
+apply(s, [-3,0,0,0]); s.log.unshift("条约谈判试探无果，继续耗下去：金钱 −3。"); return "treaty_talks_hard";
+}
+if (t === 63) {
+r = battle(s, 56, 44, [0,3,-3,0], [0,-3,-6,0], [0,-6,-9,0], 28);
+s.log.unshift("美方最后施压：" + ({good:"顶住了，民心 +3。", ok:"苦战，民心 −3、军事 −6。", bad:"被迫后撤，民心 −6、军事 −9。", overrun:"防线崩溃，阿尔及尔门户洞开。"}[r]));
+return "final_push_" + r;
+}
+return null;
+}
+
+function checkFail(s) {
+if (!s.alive) return;
+var moneyDead = s.money < 0, peopleDead = s.people <= 0;
+if ((moneyDead || peopleDead) && !s.rescueUsed && s.turn < NUM_TURNS) {
+s.rescueUsed = true;
+if (moneyDead && peopleDead) { s.money = 0; s.people = 1;}
+else if (moneyDead) { s.money = 0; s.people = Math.max(1, s.people - 2);}
+else { s.people = 1; s.money = Math.max(0, s.money - 2);}
+s.log.unshift("绝境求生：变卖家产、向地方实力派求援，勉强撑过这一关。（一局一次）");
+moneyDead = s.money < 0; peopleDead = s.people <= 0;
+}
+if (moneyDead) die(s, "bankrupt");
+else if (peopleDead) die(s, "people_collapse");
+else if (s.army < 0) die(s, "army_collapse");
+else if (s.diplo < 0) die(s, "diplo_collapse");
+}
+
+function playTurn(s, picks, choiceRefuse, rng) {
+rng = rng || Math.random;
+["internal", "military", "diplo"].forEach(function (cat) {
+var aid = picks[cat];
+if (ACTION_CATEGORY[aid] !== cat) throw new Error("turn " + s.turn + ": " + aid + " is not a " + cat + " action");
+var fx = ACTION_BY_ID[aid].fx.slice();
+if (aid === "privateer_tax" && s.cards.flagship) fx[0] = 3;
+apply(s, fx);
+if (aid === "repair_fort") { s.fortRepaired = true; s.fort = Math.min(5, s.fort + 1);}
+else if (aid === "keep_flagship") s.flagshipSafe = true;
+else if (aid === "hide_ships") s.hidePrep += 1;
+else if (aid === "contact") s.contacts += 1;
+else if (aid === "appease") s.appeaseCount += 1;
+else if (aid === "patrol") {
+if (rng() < 0.25) { apply(s, [0,0,-5,0]); s.log.unshift("巡逻队遇上美舰被伏击：军事 −5。");}
+else if (s.cards.flagship) apply(s, [2,0,0,0]);
+} else if (aid === "negotiate") {
+if (rng() < 0.20) { apply(s, [0,0,0,-4]); s.log.unshift("谈判谈崩：外交 −4。");}
+}
+});
+if (s.cards.flagship && s.turn % 4 === 0 && rng() < 0.7) apply(s, [0,1,2,0]);
+if (s.cards.alliance && s.turn % 6 === 0) apply(s, [-1,0,2,0]);
+if (s.usPause > 0) s.usPause -= 1;
+apply(s, upkeep(s.turn));
+var roll = rng();
+for (var i = 0; i < SHOCKS.length; i++) {
+if (roll < SHOCKS[i][0]) {
+apply(s, SHOCKS[i][2]);
+s.log.unshift("" + fxText(SHOCKS[i][2]));
+break;
+}
+}
+runEvent(s, choiceRefuse);
+checkFail(s);
+clamp(s);
+if (s.alive) {
+s.turn += 1;
+if (s.turn > NUM_TURNS) s.phase = "epilogue";
+}
+}
+
+function epilogue(s, choice) {
+if (choice === "consolidate") return ["全身而退", 0];
+var scale = s.army >= 80 ? 3 : (s.army >= 60 ? 2 : (s.army >= 40 ? 1 : 0));
+if (scale === 0) return ["空手而归", 0];
+var kept;
+if (s.diplo >= 32) kept = scale;
+else if (s.diplo >= 18) kept = Math.max(1, scale - 1);
+else return ["到手又丢了", 0];
+return [{3:"俘获整支船队", 2:"俘获多艘商船", 1:"抓到一两艘"}[kept], kept * 5];
+}
+
+function fxText(fx) {
+var parts = [];
+fx.forEach(function (v, i) { if (v !== 0) parts.push(RES_NAMES[i] + " " + (v > 0 ? "+": "") + v);});
+return parts.join(" · ") || "无变化";
+}
+
+/* ===== 界面 ===== */
+var state = freshState();
+var picks = {internal: null, military: null, diplo: null};
+var choiceRefuse = true;
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");}
+
+function cardPanel(s) {
+var defs = [
+{id: "flagship", name: "旗舰保卫战（希望牌）",
+req: "前提：马舒达号留港待命 + 修缮港口炮台（炮台修好）各一次、军事 ≥40、T7 拒绝迪凯特最后通牒",
+fx: "效果：金钱 +3、民心 +5、军事 +8；美军攻势暂停 2 回合；此后每 4 回合 70% 扩编（民心 +1、军事 +2），苦战损失减轻，巡逻缴获更多，私掠税入减半"},
+{id: "alliance", name: "巴巴里联盟",
+req: "前提：已有旗舰保卫战、联络突尼斯与的黎波里 ≥2 次、金钱 ≥30、民心 ≥50",
+fx: "效果：金钱 −15、军事 +25、外交 +3；此后每 6 回合联盟续供（金钱 −1、军事 +2）"},
+{id: "hide_port", name: "？？？（隐藏牌）",
+req: "线索藏在某个军事行动的说明里。",
+fx: ""}
+];
+var html = '<div class="panel"><h2>卡牌（不占行动点）</h2>';
+defs.forEach(function (d) {
+var played = s.cards[d.id], ready = cardReady(s, d.id);
+var name = d.name, req = d.req, fx = d.fx;
+if (d.id === "hide_port" && (ready || played)) {
+name = "空港藏船（隐藏牌）";
+req = "前提：已有旗舰保卫战、藏船布日与奥兰 ≥3 次、炮台 ≤3（不把阿尔及尔港守到死）、T51 炮轰结算前打出";
+fx = "效果：金钱 −2、民心 −4、军事 +5；T51 英荷舰队炮轰时空港发动，港口是空的，谈判桌上反占上风";
+}
+html += '<button class="card' + (ready ? " ready": "") + '" data-card="' + d.id + '"'
++ (ready ? "": " disabled") + '>'
++ (played ? "✓ 已打出：": "") + esc(name)
++ '<span class="fx">' + esc(req) + (fx ? "<br>" + esc(fx): "") + "</span></button>";
+});
+return html + "</div>";
+}
+
+function render() {
+var s = state, html = "";
+var res = [s.money, s.people, s.army, s.diplo];
+html += '<div class="hud">';
+res.forEach(function (v, i) {
+html += '<div class="res' + (v < 20 ? " low": "") + '"><div class="label">'
++ RES_NAMES[i] + '</div><div class="val">' + v + '</div>'
++ '<div class="bar"><div style="width:' + Math.max(0, Math.min(100, v)) + '%"></div></div></div>';
+});
+html += "</div>";
+
+var causes = {
+bankrupt: "国库破产，政府垮台", people_collapse: "民心崩溃，统治者被推翻",
+army_collapse: "军队瓦解，国家被占领", diplo_collapse: "外交孤立，无人承认你的政府",
+forced_treaty: "被迫签下迪凯特的条约：交出俘虏、废除纳贡制，阿尔及尔输掉了这一仗",
+deposed: "禁卫军废黜并杀死了迪伊", bombarded: "1816 年 8 月 27 日，英荷舰队炮轰阿尔及尔 9 小时，港口与舰队化为灰烬",
+overrun: "美方最后施压中防线崩溃，阿尔及尔门户洞开"
+};
+
+if (!s.alive) {
+html += '<div class="panel end"><h2>战败：第 ' + s.deathTurn + " 回合</h2>"
++ "<p>" + (causes[s.deathCause] || s.deathCause) + "。</p>"
++ "<p>终局四项：" + s.money + " / " + s.people + " / " + s.army
++ " / " + s.diplo + "，合计 " + totalScore(s) + "，评级" + gradeOf(s) + "。</p>"
++ '<button class="big" id="restart">再来一局</button></div>';
+} else if (s.phase === "epilogue") {
+html += '<div class="meta">主线通关：活到第二份条约，阿尔及尔没被炮轰、迪伊还在位。合计 '
++ totalScore(s) + " 分，评级" + gradeOf(s)
++ "（评级线 280 / 231，短板只降一档）</div>";
+if (s.epilogueStep === 0) {
+html += '<div class="panel"><h2>复仇尾声 T64：俘获美国商船</h2>'
++ "<p>这是通关后的复仇尾声（T64–T67，在条约之后），一次决断，不做第二段完整战役。"
++ "美国商船队正在返航——军事定俘获规模（≥80 整支船队、≥60 多艘、≥40 一两艘、&lt;40 空手），"
++ "外交定能不能保住成果（≥32 全留、≥18 少留一档、&lt;18 到手又丢）。</p>"
++ '<button class="card" data-epi="capture">出海俘获美国商船，复仇</button>'
++ '<button class="card" data-epi="consolidate">巩固条约，全身而退'
++ '<span class="fx">尾声评级单独记「全身而退」</span></button></div>';
+} else {
+var steps = [
+"T65：私掠船队悄悄出港，盯上了返航的美国商船队。",
+"T66：第一艘美国商船被截住，船员还没明白发生了什么。",
+"T67：美方护航舰试图救援，被早已埋伏的舰队缠住；俘获的商船一艘艘被押回阿尔及尔港，谈判桌上成了你手里最后的筹码。"
+];
+html += '<div class="panel"><h2>复仇尾声</h2><p>' + steps[s.epilogueStep - 1] + "</p>";
+if (s.epilogueStep < 3) {
+html += '<button class="big" id="epiNext">继续</button>';
+} else {
+html += "<p>尾声评级：" + s.epilogueGrade + "，尾声分 " + s.epilogueScore
++ "（不计入主线评级）。主线合计 " + totalScore(s) + "，评级" + gradeOf(s) + "。</p>"
++ '<button class="big" id="restart">再来一局</button>';
+}
+html += "</div>";
+}
+} else {
+html += '<div class="meta">第 ' + s.turn + " / " + NUM_TURNS + " 回合 · " + dateStr(s.turn)
++ " · 港口炮台 " + s.fort + "/5 · 藏船布日与奥兰 " + s.hidePrep + " 次"
++ " · 联络突尼斯与的黎波里 " + s.contacts + " 次"
++ (s.rescueUsed ? " · 绝境求生已用": " · 绝境求生可用一次")
++ "<br>每回合内政 + 军事 + 外交各选 1 个。战争消耗：" + fxText(upkeep(s.turn)) + "。</div>";
+if (s.turn === 7) {
+html += '<div class="panel choice"><h2>迪凯特的最后通牒</h2>'
++ "<p>美方使者提出：交出全部俘虏、废除纳贡制，换取和平。</p>"
++ '<button class="card' + (choiceRefuse ? " selected": "") + '" data-choice="refuse">拒绝：绝不接受<span class="fx">民心 +3、外交 −2（旗舰牌的前提）</span></button>'
++ '<button class="card' + (!choiceRefuse ? " selected": "") + '" data-choice="accept">接受：签约求和<span class="fx">直接输掉这一关</span></button></div>';
+}
+html += cardPanel(s);
+Object.keys(ACTIONS).forEach(function (cat) {
+html += '<div class="panel"><h2>' + CAT_NAMES[cat] + "（选 1）</h2>"
++ '<div class="actions">';
+ACTIONS[cat].forEach(function (a) {
+html += '<button data-cat="' + cat + '" data-action="' + a.id + '"'
++ (picks[cat] === a.id ? ' class="selected"': "") + ">"
++ esc(a.name) + '<span class="fx">' + fxText(a.fx)
++ (a.note ? "<br>" + esc(a.note): "") + "</span></button>";
+});
+html += "</div></div>";
+});
+var ready = picks.internal && picks.military && picks.diplo;
+html += '<button class="big" id="endTurn"' + (ready ? "": " disabled")
++ ">结束第 " + s.turn + " 回合</button>"
++ '<div class="small" style="margin:6px 0 10px">输：金钱 &lt;0、民心 ≤0、军事 &lt;0、外交 &lt;0、T7 接受最后通牒、T10 旗舰丢了被迫签约、T51 英荷舰队炮轰阿尔及尔、禁卫军废黜迪伊。绝境求生一局一次（T63 禁用），只救金钱/民心崩盘。</div>';
+}
+
+html += '<div class="panel"><h2>战报</h2><div class="log">'
++ s.log.map(function (line) { return "<div>" + esc(line) + "</div>";}).join("")
++ "</div></div>";
+document.getElementById("app").innerHTML = html;
+bind();
+}
+
+function bind() {
+var app = document.getElementById("app");
+app.querySelectorAll("[data-action]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+picks[btn.getAttribute("data-cat")] = btn.getAttribute("data-action");
+render();
+});
+});
+app.querySelectorAll("[data-card]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+playCard(state, btn.getAttribute("data-card"));
+render();
+});
+});
+app.querySelectorAll("[data-choice]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+choiceRefuse = btn.getAttribute("data-choice") === "refuse";
+render();
+});
+});
+var end = document.getElementById("endTurn");
+if (end) end.addEventListener("click", function () {
+playTurn(state, picks, choiceRefuse);
+picks = {internal: null, military: null, diplo: null};
+render();
+window.scrollTo(0, 0);
+});
+var restart = document.getElementById("restart");
+if (restart) restart.addEventListener("click", function () {
+state = freshState();
+picks = {internal: null, military: null, diplo: null};
+choiceRefuse = true;
+render();
+window.scrollTo(0, 0);
+});
+app.querySelectorAll("[data-epi]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+state.epilogueChoice = btn.getAttribute("data-epi");
+var r = epilogue(state, state.epilogueChoice);
+state.epilogueGrade = r[0]; state.epilogueScore = r[1];
+state.epilogueStep = 1;
+render();
+});
+});
+var next = document.getElementById("epiNext");
+if (next) next.addEventListener("click", function () {
+state.epilogueStep += 1;
+render();
+});
+}
+
+if (typeof document !== "undefined") render();
+if (typeof module !== "undefined" && module.exports) {
+module.exports = {
+freshState: freshState, playTurn: playTurn, playCard: playCard,
+cardReady: cardReady, gradeOf: gradeOf, epilogue: epilogue,
+ACTIONS: ACTIONS, NUM_TURNS: NUM_TURNS, totalScore: totalScore,
+upkeep: upkeep, turnDate: turnDate
+};
+}
+</script>
+</body>
+</html>
