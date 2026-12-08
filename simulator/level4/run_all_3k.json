@@ -1,0 +1,449 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1097,
+      "survival_rate": 0.3657,
+      "death_causes": {
+        "bankrupt": 1281,
+        "deposed": 263,
+        "bombarded": 78,
+        "forced_treaty": 270,
+        "people_collapse": 7,
+        "overrun": 4
+      },
+      "median_death_turn": 33,
+      "card_rates": {
+        "flagship": 0.91,
+        "alliance": 0.6737,
+        "hide_port": 0.7633
+      },
+      "card_rates_survivors": {
+        "flagship": 1.0,
+        "alliance": 0.8022,
+        "hide_port": 0.8788
+      },
+      "actions_in_survivors": [
+        "appease",
+        "contact",
+        "drill",
+        "europe",
+        "grain",
+        "hide_ships",
+        "intel",
+        "keep_flagship",
+        "negotiate",
+        "ottoman",
+        "patrol",
+        "privateer_tax",
+        "relief",
+        "repair_fort",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 182.4,
+      "survivor_total_max": 262,
+      "survivor_final_mean": {
+        "money": 11.4,
+        "people": 35.9,
+        "army": 81.7,
+        "diplo": 53.4
+      },
+      "rescue_rate": 0.5673,
+      "epilogue_grades": {
+        "俘获多艘商船": 284,
+        "俘获整支船队": 690,
+        "抓到一两艘": 97,
+        "全身而退": 25,
+        "到手又丢了": 1
+      }
+    },
+    {
+      "strategy": "flagship_first",
+      "games": 3000,
+      "survived": 915,
+      "survival_rate": 0.305,
+      "death_causes": {
+        "bankrupt": 1524,
+        "deposed": 264,
+        "bombarded": 26,
+        "forced_treaty": 267,
+        "overrun": 4
+      },
+      "median_death_turn": 31,
+      "card_rates": {
+        "flagship": 0.9107,
+        "alliance": 0.6863,
+        "hide_port": 0.824
+      },
+      "card_rates_survivors": {
+        "flagship": 1.0,
+        "alliance": 0.8415,
+        "hide_port": 0.9224
+      },
+      "actions_in_survivors": [
+        "appease",
+        "contact",
+        "drill",
+        "europe",
+        "grain",
+        "hide_ships",
+        "intel",
+        "keep_flagship",
+        "negotiate",
+        "ottoman",
+        "patrol",
+        "privateer_tax",
+        "relief",
+        "repair_fort",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 193.5,
+      "survivor_total_max": 271,
+      "survivor_final_mean": {
+        "money": 12.7,
+        "people": 41.8,
+        "army": 83.8,
+        "diplo": 55.2
+      },
+      "rescue_rate": 0.6433,
+      "epilogue_grades": {
+        "俘获多艘商船": 187,
+        "俘获整支船队": 638,
+        "抓到一两艘": 67,
+        "到手又丢了": 2,
+        "全身而退": 21
+      }
+    },
+    {
+      "strategy": "fortress",
+      "games": 3000,
+      "survived": 1136,
+      "survival_rate": 0.3787,
+      "death_causes": {
+        "bombarded": 776,
+        "deposed": 131,
+        "forced_treaty": 259,
+        "bankrupt": 590,
+        "people_collapse": 108
+      },
+      "median_death_turn": 51.0,
+      "card_rates": {
+        "flagship": 0.9137,
+        "alliance": 0.5987,
+        "hide_port": 0.0
+      },
+      "card_rates_survivors": {
+        "flagship": 1.0,
+        "alliance": 1.0,
+        "hide_port": 0.0
+      },
+      "actions_in_survivors": [
+        "appease",
+        "contact",
+        "drill",
+        "europe",
+        "grain",
+        "hide_ships",
+        "intel",
+        "keep_flagship",
+        "negotiate",
+        "ottoman",
+        "patrol",
+        "privateer_tax",
+        "relief",
+        "repair_fort",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 174.2,
+      "survivor_total_max": 237,
+      "survivor_final_mean": {
+        "money": 11.7,
+        "people": 26.9,
+        "army": 86.4,
+        "diplo": 49.2
+      },
+      "rescue_rate": 0.3343,
+      "epilogue_grades": {
+        "俘获整支船队": 810,
+        "俘获多艘商船": 278,
+        "到手又丢了": 6,
+        "抓到一两艘": 41,
+        "全身而退": 1
+      }
+    },
+    {
+      "strategy": "trade_diplo",
+      "games": 3000,
+      "survived": 1329,
+      "survival_rate": 0.443,
+      "death_causes": {
+        "bankrupt": 582,
+        "bombarded": 558,
+        "deposed": 129,
+        "people_collapse": 115,
+        "forced_treaty": 285,
+        "overrun": 1,
+        "army_collapse": 1
+      },
+      "median_death_turn": 51,
+      "card_rates": {
+        "flagship": 0.905,
+        "alliance": 0.6513,
+        "hide_port": 0.1493
+      },
+      "card_rates_survivors": {
+        "flagship": 1.0,
+        "alliance": 0.9586,
+        "hide_port": 0.243
+      },
+      "actions_in_survivors": [
+        "appease",
+        "contact",
+        "drill",
+        "europe",
+        "grain",
+        "hide_ships",
+        "intel",
+        "keep_flagship",
+        "negotiate",
+        "ottoman",
+        "patrol",
+        "privateer_tax",
+        "relief",
+        "repair_fort",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 173.5,
+      "survivor_total_max": 255,
+      "survivor_final_mean": {
+        "money": 12.0,
+        "people": 26.0,
+        "army": 84.9,
+        "diplo": 50.6
+      },
+      "rescue_rate": 0.356,
+      "epilogue_grades": {
+        "俘获整支船队": 898,
+        "俘获多艘商船": 339,
+        "抓到一两艘": 74,
+        "到手又丢了": 9,
+        "全身而退": 9
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 927,
+      "survival_rate": 0.309,
+      "death_causes": {
+        "bankrupt": 1422,
+        "bombarded": 80,
+        "deposed": 261,
+        "forced_treaty": 306,
+        "overrun": 3,
+        "army_collapse": 1
+      },
+      "median_death_turn": 32,
+      "card_rates": {
+        "flagship": 0.898,
+        "alliance": 0.685,
+        "hide_port": 0.7337
+      },
+      "card_rates_survivors": {
+        "flagship": 1.0,
+        "alliance": 0.8285,
+        "hide_port": 0.8727
+      },
+      "actions_in_survivors": [
+        "appease",
+        "contact",
+        "drill",
+        "europe",
+        "grain",
+        "hide_ships",
+        "intel",
+        "keep_flagship",
+        "negotiate",
+        "ottoman",
+        "patrol",
+        "privateer_tax",
+        "relief",
+        "repair_fort",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 186.8,
+      "survivor_total_max": 258,
+      "survivor_final_mean": {
+        "money": 11.7,
+        "people": 38.8,
+        "army": 83.0,
+        "diplo": 53.4
+      },
+      "rescue_rate": 0.615,
+      "epilogue_grades": {
+        "俘获整支船队": 624,
+        "抓到一两艘": 77,
+        "俘获多艘商船": 204,
+        "全身而退": 20,
+        "到手又丢了": 2
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 654,
+      "survival_rate": 0.218,
+      "death_causes": {
+        "deposed": 192,
+        "bombarded": 620,
+        "bankrupt": 1331,
+        "forced_treaty": 163,
+        "people_collapse": 39,
+        "diplo_collapse": 1
+      },
+      "median_death_turn": 46.0,
+      "card_rates": {
+        "flagship": 0.9457,
+        "alliance": 0.6043,
+        "hide_port": 0.0
+      },
+      "card_rates_survivors": {
+        "flagship": 1.0,
+        "alliance": 1.0,
+        "hide_port": 0.0
+      },
+      "actions_in_survivors": [
+        "appease",
+        "contact",
+        "drill",
+        "europe",
+        "grain",
+        "hide_ships",
+        "intel",
+        "keep_flagship",
+        "negotiate",
+        "ottoman",
+        "patrol",
+        "privateer_tax",
+        "relief",
+        "repair_fort",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 175.6,
+      "survivor_total_max": 237,
+      "survivor_final_mean": {
+        "money": 10.0,
+        "people": 29.8,
+        "army": 87.4,
+        "diplo": 48.4
+      },
+      "rescue_rate": 0.6023,
+      "epilogue_grades": {
+        "俘获多艘商船": 157,
+        "俘获整支船队": 481,
+        "抓到一两艘": 13,
+        "到手又丢了": 3
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "forced_treaty": 3000
+      },
+      "median_death_turn": 10.0,
+      "card_rates": {
+        "flagship": 0.0,
+        "alliance": 0.0,
+        "hide_port": 0.0
+      },
+      "card_rates_survivors": {
+        "flagship": null,
+        "alliance": null,
+        "hide_port": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.0003,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "forced_treaty": 481,
+        "bankrupt": 2519
+      },
+      "median_death_turn": 7.0,
+      "card_rates": {
+        "flagship": 0.2097,
+        "alliance": 0.001,
+        "hide_port": 0.016
+      },
+      "card_rates_survivors": {
+        "flagship": null,
+        "alliance": null,
+        "hide_port": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.9233,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "flagship_first",
+      "fortress",
+      "trade_diplo",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 6058,
+    "survival_rate": 0.3366,
+    "card_rates": {
+      "flagship": 0.9138,
+      "alliance": 0.6499,
+      "hide_port": 0.4117
+    },
+    "actions_in_survivors": [
+      "appease",
+      "contact",
+      "drill",
+      "europe",
+      "grain",
+      "hide_ships",
+      "intel",
+      "keep_flagship",
+      "negotiate",
+      "ottoman",
+      "patrol",
+      "privateer_tax",
+      "relief",
+      "repair_fort",
+      "tax"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
