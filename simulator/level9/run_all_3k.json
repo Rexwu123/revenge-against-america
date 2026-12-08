@@ -1,0 +1,454 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1208,
+      "survival_rate": 0.4027,
+      "death_causes": {
+        "uprising_crushed": 500,
+        "bankrupt": 1096,
+        "purged": 4,
+        "encircled": 171,
+        "people_collapse": 21
+      },
+      "median_death_turn": 71.0,
+      "card_rates": {
+        "civilians": 0.7443,
+        "mediation": 0.386,
+        "trap": 0.63
+      },
+      "card_rates_survivors": {
+        "civilians": 1.0,
+        "mediation": 0.6871,
+        "trap": 0.9081
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "arm_civilians",
+        "barricade",
+        "contact_latin",
+        "drill",
+        "europe",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "oas",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 203.6,
+      "survivor_total_max": 283,
+      "survivor_final_mean": {
+        "money": 12.4,
+        "people": 37.1,
+        "army": 91.7,
+        "diplo": 62.4
+      },
+      "rescue_rate": 0.5073,
+      "epilogue_grades": {
+        "夺回多个街区": 356,
+        "突破整条封锁线": 652,
+        "突破整条封锁线，博什回国参选": 118,
+        "夺回一两个街区": 51,
+        "夺回多个街区，博什回国参选": 18,
+        "到手又丢了": 11,
+        "空手而归": 2
+      }
+    },
+    {
+      "strategy": "civilians_first",
+      "games": 3000,
+      "survived": 1558,
+      "survival_rate": 0.5193,
+      "death_causes": {
+        "bankrupt": 1238,
+        "encircled": 90,
+        "uprising_crushed": 114
+      },
+      "median_death_turn": 84.0,
+      "card_rates": {
+        "civilians": 0.8583,
+        "mediation": 0.4827,
+        "trap": 0.7907
+      },
+      "card_rates_survivors": {
+        "civilians": 1.0,
+        "mediation": 0.7279,
+        "trap": 0.9467
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "arm_civilians",
+        "barricade",
+        "contact_latin",
+        "drill",
+        "europe",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "oas",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 215.3,
+      "survivor_total_max": 309,
+      "survivor_final_mean": {
+        "money": 14.3,
+        "people": 47.3,
+        "army": 91.6,
+        "diplo": 62.1
+      },
+      "rescue_rate": 0.5243,
+      "epilogue_grades": {
+        "突破整条封锁线，博什回国参选": 403,
+        "夺回一两个街区": 63,
+        "夺回多个街区": 399,
+        "夺回多个街区，博什回国参选": 87,
+        "突破整条封锁线": 583,
+        "到手又丢了": 22,
+        "空手而归": 1
+      }
+    },
+    {
+      "strategy": "barricade",
+      "games": 3000,
+      "survived": 882,
+      "survival_rate": 0.294,
+      "death_causes": {
+        "uprising_crushed": 964,
+        "encircled": 711,
+        "bankrupt": 293,
+        "people_collapse": 148,
+        "purged": 2
+      },
+      "median_death_turn": 58.0,
+      "card_rates": {
+        "civilians": 0.6133,
+        "mediation": 0.3697,
+        "trap": 0.0
+      },
+      "card_rates_survivors": {
+        "civilians": 1.0,
+        "mediation": 1.0,
+        "trap": 0.0
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "arm_civilians",
+        "barricade",
+        "contact_latin",
+        "drill",
+        "europe",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "oas",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 196.1,
+      "survivor_total_max": 272,
+      "survivor_final_mean": {
+        "money": 12.9,
+        "people": 29.8,
+        "army": 92.9,
+        "diplo": 60.6
+      },
+      "rescue_rate": 0.2407,
+      "epilogue_grades": {
+        "突破整条封锁线": 556,
+        "夺回多个街区": 255,
+        "突破整条封锁线，博什回国参选": 28,
+        "到手又丢了": 15,
+        "夺回一两个街区": 27,
+        "夺回多个街区，博什回国参选": 1
+      }
+    },
+    {
+      "strategy": "diplo_first",
+      "games": 3000,
+      "survived": 897,
+      "survival_rate": 0.299,
+      "death_causes": {
+        "people_collapse": 183,
+        "encircled": 616,
+        "bankrupt": 413,
+        "uprising_crushed": 879,
+        "purged": 12
+      },
+      "median_death_turn": 58,
+      "card_rates": {
+        "civilians": 0.6453,
+        "mediation": 0.351,
+        "trap": 0.1543
+      },
+      "card_rates_survivors": {
+        "civilians": 1.0,
+        "mediation": 0.8696,
+        "trap": 0.3043
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "arm_civilians",
+        "barricade",
+        "contact_latin",
+        "drill",
+        "europe",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "oas",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 191.9,
+      "survivor_total_max": 275,
+      "survivor_final_mean": {
+        "money": 12.1,
+        "people": 26.7,
+        "army": 92.0,
+        "diplo": 61.2
+      },
+      "rescue_rate": 0.3023,
+      "epilogue_grades": {
+        "突破整条封锁线": 560,
+        "突破整条封锁线，博什回国参选": 19,
+        "夺回多个街区": 274,
+        "夺回一两个街区": 30,
+        "到手又丢了": 13,
+        "夺回多个街区，博什回国参选": 1
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 1230,
+      "survival_rate": 0.41,
+      "death_causes": {
+        "bankrupt": 1327,
+        "uprising_crushed": 263,
+        "encircled": 176,
+        "purged": 2,
+        "people_collapse": 2
+      },
+      "median_death_turn": 79.0,
+      "card_rates": {
+        "civilians": 0.7983,
+        "mediation": 0.4023,
+        "trap": 0.671
+      },
+      "card_rates_survivors": {
+        "civilians": 1.0,
+        "mediation": 0.6967,
+        "trap": 0.8854
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "arm_civilians",
+        "barricade",
+        "contact_latin",
+        "drill",
+        "europe",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "oas",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 206.2,
+      "survivor_total_max": 296,
+      "survivor_final_mean": {
+        "money": 12.5,
+        "people": 40.6,
+        "army": 91.8,
+        "diplo": 61.4
+      },
+      "rescue_rate": 0.561,
+      "epilogue_grades": {
+        "突破整条封锁线": 634,
+        "突破整条封锁线，博什回国参选": 159,
+        "夺回多个街区": 332,
+        "夺回一两个街区": 54,
+        "夺回多个街区，博什回国参选": 34,
+        "到手又丢了": 16,
+        "空手而归": 1
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 491,
+      "survival_rate": 0.1637,
+      "death_causes": {
+        "encircled": 1158,
+        "bankrupt": 680,
+        "uprising_crushed": 612,
+        "people_collapse": 47,
+        "purged": 12
+      },
+      "median_death_turn": 71,
+      "card_rates": {
+        "civilians": 0.6827,
+        "mediation": 0.2753,
+        "trap": 0.0
+      },
+      "card_rates_survivors": {
+        "civilians": 1.0,
+        "mediation": 1.0,
+        "trap": 0.0
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "arm_civilians",
+        "barricade",
+        "contact_latin",
+        "drill",
+        "europe",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "oas",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 197.0,
+      "survivor_total_max": 260,
+      "survivor_final_mean": {
+        "money": 10.6,
+        "people": 31.9,
+        "army": 92.6,
+        "diplo": 61.8
+      },
+      "rescue_rate": 0.3867,
+      "epilogue_grades": {
+        "突破整条封锁线": 309,
+        "夺回多个街区": 139,
+        "夺回一两个街区": 14,
+        "突破整条封锁线，博什回国参选": 22,
+        "夺回多个街区，博什回国参选": 4,
+        "到手又丢了": 3
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "uprising_crushed": 2606,
+        "bankrupt": 387,
+        "purged": 2,
+        "people_collapse": 5
+      },
+      "median_death_turn": 58.0,
+      "card_rates": {
+        "civilians": 0.0,
+        "mediation": 0.0,
+        "trap": 0.0
+      },
+      "card_rates_survivors": {
+        "civilians": null,
+        "mediation": null,
+        "trap": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.245,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 3000
+      },
+      "median_death_turn": 5.0,
+      "card_rates": {
+        "civilians": 0.0,
+        "mediation": 0.0,
+        "trap": 0.0
+      },
+      "card_rates_survivors": {
+        "civilians": null,
+        "mediation": null,
+        "trap": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 1.0,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "civilians_first",
+      "barricade",
+      "diplo_first",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 6266,
+    "survival_rate": 0.3481,
+    "card_rates": {
+      "civilians": 0.7237,
+      "mediation": 0.3778,
+      "trap": 0.3743
+    },
+    "actions_in_survivors": [
+      "ambush",
+      "arm_civilians",
+      "barricade",
+      "contact_latin",
+      "drill",
+      "europe",
+      "intel",
+      "mobilize",
+      "negotiate",
+      "oas",
+      "patrol",
+      "radio",
+      "ration",
+      "relief",
+      "tax"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
