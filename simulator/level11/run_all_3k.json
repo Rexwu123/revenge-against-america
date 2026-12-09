@@ -1,0 +1,462 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1540,
+      "survival_rate": 0.5133,
+      "death_causes": {
+        "bankrupt": 916,
+        "captured": 331,
+        "invaded": 198,
+        "unrest": 3,
+        "people_collapse": 7,
+        "overrun": 5
+      },
+      "median_death_turn": 63.0,
+      "card_rates": {
+        "guerrilla": 0.6713,
+        "canal": 0.1953,
+        "nunciature": 0.513
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "canal": 0.3727,
+        "nunciature": 0.9169
+      },
+      "actions_in_survivors": [
+        "contact_latin",
+        "disperse",
+        "drill",
+        "europe",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "retreat",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 215.6,
+      "survivor_total_max": 320,
+      "survivor_final_mean": {
+        "money": 25.4,
+        "people": 57.4,
+        "army": 92.5,
+        "diplo": 40.3
+      },
+      "rescue_rate": 0.4447,
+      "epilogue_grades": {
+        "整支队伍逃往古巴": 109,
+        "大部队伍逃往古巴": 559,
+        "一小队逃往古巴": 206,
+        "整支队伍逃往古巴，卡斯特罗公开接纳": 377,
+        "到手又丢了": 155,
+        "大部队伍逃往古巴，卡斯特罗公开接纳": 134
+      }
+    },
+    {
+      "strategy": "guerrilla_first",
+      "games": 3000,
+      "survived": 1941,
+      "survival_rate": 0.647,
+      "death_causes": {
+        "bankrupt": 875,
+        "captured": 155,
+        "invaded": 27,
+        "diplo_collapse": 2
+      },
+      "median_death_turn": 36,
+      "card_rates": {
+        "guerrilla": 0.7517,
+        "canal": 0.251,
+        "nunciature": 0.6713
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "canal": 0.3854,
+        "nunciature": 0.9588
+      },
+      "actions_in_survivors": [
+        "contact_latin",
+        "disperse",
+        "drill",
+        "europe",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "retreat",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 226.6,
+      "survivor_total_max": 321,
+      "survivor_final_mean": {
+        "money": 27.1,
+        "people": 67.3,
+        "army": 92.1,
+        "diplo": 40.1
+      },
+      "rescue_rate": 0.4277,
+      "epilogue_grades": {
+        "大部队伍逃往古巴，卡斯特罗公开接纳": 179,
+        "大部队伍逃往古巴": 657,
+        "整支队伍逃往古巴，卡斯特罗公开接纳": 576,
+        "一小队逃往古巴": 278,
+        "到手又丢了": 220,
+        "整支队伍逃往古巴": 27,
+        "一小队逃往古巴，卡斯特罗公开接纳": 4
+      }
+    },
+    {
+      "strategy": "fortress",
+      "games": 3000,
+      "survived": 630,
+      "survival_rate": 0.21,
+      "death_causes": {
+        "bankrupt": 580,
+        "invaded": 767,
+        "captured": 912,
+        "people_collapse": 96,
+        "unrest": 8,
+        "overrun": 6,
+        "diplo_collapse": 1
+      },
+      "median_death_turn": 72.0,
+      "card_rates": {
+        "guerrilla": 0.5243,
+        "canal": 0.2117,
+        "nunciature": 0.0003
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "canal": 1.0,
+        "nunciature": 0.0016
+      },
+      "actions_in_survivors": [
+        "contact_latin",
+        "disperse",
+        "drill",
+        "europe",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "retreat",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 215.2,
+      "survivor_total_max": 286,
+      "survivor_final_mean": {
+        "money": 33.1,
+        "people": 50.5,
+        "army": 92.2,
+        "diplo": 39.4
+      },
+      "rescue_rate": 0.3287,
+      "epilogue_grades": {
+        "大部队伍逃往古巴": 254,
+        "整支队伍逃往古巴，卡斯特罗公开接纳": 115,
+        "大部队伍逃往古巴，卡斯特罗公开接纳": 40,
+        "到手又丢了": 75,
+        "整支队伍逃往古巴": 62,
+        "一小队逃往古巴": 84
+      }
+    },
+    {
+      "strategy": "diplo_first",
+      "games": 3000,
+      "survived": 823,
+      "survival_rate": 0.2743,
+      "death_causes": {
+        "captured": 720,
+        "people_collapse": 120,
+        "bankrupt": 621,
+        "invaded": 705,
+        "overrun": 5,
+        "unrest": 6
+      },
+      "median_death_turn": 72,
+      "card_rates": {
+        "guerrilla": 0.536,
+        "canal": 0.184,
+        "nunciature": 0.14
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "canal": 0.6549,
+        "nunciature": 0.4848
+      },
+      "actions_in_survivors": [
+        "contact_latin",
+        "disperse",
+        "drill",
+        "europe",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "retreat",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 209.7,
+      "survivor_total_max": 295,
+      "survivor_final_mean": {
+        "money": 27.3,
+        "people": 49.3,
+        "army": 92.5,
+        "diplo": 40.6
+      },
+      "rescue_rate": 0.3523,
+      "epilogue_grades": {
+        "大部队伍逃往古巴": 344,
+        "到手又丢了": 76,
+        "一小队逃往古巴": 110,
+        "整支队伍逃往古巴，卡斯特罗公开接纳": 162,
+        "整支队伍逃往古巴": 104,
+        "大部队伍逃往古巴，卡斯特罗公开接纳": 27
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 1620,
+      "survival_rate": 0.54,
+      "death_causes": {
+        "bankrupt": 970,
+        "invaded": 83,
+        "captured": 322,
+        "overrun": 4,
+        "diplo_collapse": 1
+      },
+      "median_death_turn": 57.0,
+      "card_rates": {
+        "guerrilla": 0.7087,
+        "canal": 0.2017,
+        "nunciature": 0.5487
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "canal": 0.3685,
+        "nunciature": 0.9185
+      },
+      "actions_in_survivors": [
+        "contact_latin",
+        "disperse",
+        "drill",
+        "europe",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "retreat",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 219.2,
+      "survivor_total_max": 322,
+      "survivor_final_mean": {
+        "money": 25.3,
+        "people": 61.9,
+        "army": 92.2,
+        "diplo": 39.8
+      },
+      "rescue_rate": 0.462,
+      "epilogue_grades": {
+        "整支队伍逃往古巴，卡斯特罗公开接纳": 411,
+        "一小队逃往古巴": 222,
+        "大部队伍逃往古巴": 604,
+        "到手又丢了": 181,
+        "大部队伍逃往古巴，卡斯特罗公开接纳": 145,
+        "整支队伍逃往古巴": 54,
+        "一小队逃往古巴，卡斯特罗公开接纳": 3
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 399,
+      "survival_rate": 0.133,
+      "death_causes": {
+        "invaded": 279,
+        "captured": 1209,
+        "bankrupt": 1087,
+        "people_collapse": 20,
+        "unrest": 3,
+        "overrun": 2,
+        "army_collapse": 1
+      },
+      "median_death_turn": 72,
+      "card_rates": {
+        "guerrilla": 0.5813,
+        "canal": 0.1367,
+        "nunciature": 0.0
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "canal": 1.0,
+        "nunciature": 0.0
+      },
+      "actions_in_survivors": [
+        "contact_latin",
+        "disperse",
+        "drill",
+        "europe",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "retreat",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 208.6,
+      "survivor_total_max": 272,
+      "survivor_final_mean": {
+        "money": 22.3,
+        "people": 53.4,
+        "army": 92.4,
+        "diplo": 40.5
+      },
+      "rescue_rate": 0.4887,
+      "epilogue_grades": {
+        "到手又丢了": 47,
+        "一小队逃往古巴": 54,
+        "整支队伍逃往古巴，卡斯特罗公开接纳": 83,
+        "大部队伍逃往古巴": 140,
+        "整支队伍逃往古巴": 45,
+        "大部队伍逃往古巴，卡斯特罗公开接纳": 30
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 1437,
+        "invaded": 1555,
+        "people_collapse": 2,
+        "overrun": 3,
+        "unrest": 1,
+        "diplo_collapse": 2
+      },
+      "median_death_turn": 72.0,
+      "card_rates": {
+        "guerrilla": 0.0,
+        "canal": 0.0,
+        "nunciature": 0.0
+      },
+      "card_rates_survivors": {
+        "guerrilla": null,
+        "canal": null,
+        "nunciature": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.599,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 3000
+      },
+      "median_death_turn": 6.0,
+      "card_rates": {
+        "guerrilla": 0.0,
+        "canal": 0.0,
+        "nunciature": 0.0
+      },
+      "card_rates_survivors": {
+        "guerrilla": null,
+        "canal": null,
+        "nunciature": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 1.0,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "guerrilla_first",
+      "fortress",
+      "diplo_first",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 6953,
+    "survival_rate": 0.3863,
+    "card_rates": {
+      "guerrilla": 0.6289,
+      "canal": 0.1967,
+      "nunciature": 0.3122
+    },
+    "actions_in_survivors": [
+      "contact_latin",
+      "disperse",
+      "drill",
+      "europe",
+      "fortify",
+      "intel",
+      "mobilize",
+      "negotiate",
+      "patrol",
+      "radio",
+      "ration",
+      "relief",
+      "retreat",
+      "tax",
+      "un"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
