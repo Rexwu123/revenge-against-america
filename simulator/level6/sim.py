@@ -51,6 +51,8 @@ ACTIONS = {
         {"id": "mobilize_luzon",   "name": "动员吕宋各省",       "fx": (-3, -1, 4, 0)},
         {"id": "mobilize_visayas", "name": "动员米沙鄢与棉兰老", "fx": (-4, 1, 3, 0)},
         {"id": "trade",            "name": "椰干与烟草贸易",     "fx": (6, 0, 0, -1)},
+        # 新增（行动随回合变化，T57 解锁）：严格弱于 T30 后贸易 (+3,0,0,-1)
+        {"id": "smuggling",        "name": "椰干走私",           "fx": (3, -2, 0, -2)},
     ],
     "military": [
         {"id": "drill",         "name": "操练共和国军",       "fx": (-3, 0, 4, 0)},
@@ -65,6 +67,8 @@ ACTIONS = {
         {"id": "negotiate",    "name": "与美方试探谈判",     "fx": (2, -1, 0, 3)},
         {"id": "church",       "name": "争取教会与地方精英", "fx": (-2, 3, 0, 2)},
         {"id": "intel",        "name": "情报网与电报线",     "fx": (-3, 0, 1, 2)},
+        # 新增（行动随回合变化，T105 解锁）：严格弱于情报网 (-3,0,1,2)
+        {"id": "exile_support", "name": "联络流亡支持者",   "fx": (-3, 0, 0, 2)},
     ],
 }
 ACTION_BY_ID = {a["id"]: a for cat in ACTIONS.values() for a in cat}
@@ -84,6 +88,81 @@ CARD_NAMES = {
     "guerrilla": "游击战",
     "tirad": "蒂拉德关后卫（隐藏牌）",
 }
+
+# ------------------------------------------------- 行动随回合变化（复制第 1 关 v2.8）
+# 分章：第 1 章 T1-29 冻结；第 2 章 T30-56；第 3 章 T57-76；
+# 第 4 章 T77-104；第 5 章 T105-124。尾声不动。
+CHAPTERS = [
+    (1, 29, "正规战·马尼拉与马洛洛"),
+    (30, 56, "游击战·蒂拉德之后"),
+    (57, 76, "塔夫脱与持久战"),
+    (77, 104, "被俘关口与萨马岛"),
+    (105, 124, "最后清剿与战争结束"),
+]
+# 新增行动解锁回合（≤2 个，不同章节；严格弱于现有行动）
+ACTION_UNLOCK_TURN = {
+    # 塔夫脱文官政府与封锁常态化后，米沙鄢小港椰干走私兴起（史实：封锁下的走私贸易）
+    "smuggling": 57,
+    # 最后清剿阶段，香港流亡圈与海外支持者成为外交后备（史实：香港洪塔流亡活动）
+    "exile_support": 105,
+}
+# 上锁窗口（≤1 个，≤6 回合；不锁任何卡牌前置行动）
+# 萨马岛之战前后美军封锁萨马—莱特航道，椰干与烟草贸易中断（史实：萨马岛封锁）
+ACTION_LOCK_WINDOWS = {
+    "trade": (85, 88),
+}
+# 效果变化窗口（≤3 个行动，每窗口只改一个数字，只记差额；均为折价）
+ACTION_FX_WINDOWS = {
+    # 美军护航队制度化后袭扰战利品减少：金钱差额 -1（T77-104）
+    "raid_supply": (77, 104, 0, -1),
+    # 最后清剿阶段税基萎缩：金钱差额 -1（T105-124）
+    "tax": (105, 124, 0, -1),
+    # 马尔瓦尔投降后难民潮，赈济成本上升：金钱差额 -1（T116-124，绑定具名事件）
+    "relief": (116, 124, 0, -1),
+}
+# 改名窗口（数值必变；窗口外恢复原名；全关累计 ≤4）
+ACTION_RENAME_WINDOWS = {
+    "raid_supply": (77, 104, "袭扰美军护航队"),
+    "tax": (105, 124, "最后摊派"),
+    "relief": (116, 124, "赈济清剿难民"),
+}
+
+
+def chapter_of(turn):
+    for lo, hi, name in CHAPTERS:
+        if lo <= turn <= hi:
+            return name
+    return ""
+
+
+def action_unlocked(action_id, turn, state=None):
+    """新增行动到解锁回合才出现；上锁窗口内行动消失。"""
+    unlock = ACTION_UNLOCK_TURN.get(action_id)
+    if unlock is not None and turn < unlock:
+        return False
+    lock = ACTION_LOCK_WINDOWS.get(action_id)
+    if lock is not None and lock[0] <= turn <= lock[1]:
+        return False
+    return True
+
+
+def action_display_name(action_id, turn):
+    rename = ACTION_RENAME_WINDOWS.get(action_id)
+    if rename is not None and rename[0] <= turn <= rename[1]:
+        return rename[2]
+    return ACTION_BY_ID[action_id]["name"]
+
+
+def effective_fx(action_id, turn):
+    """返回基础 fx 的副本再改窗口差额（一个数字）。"""
+    fx = list(ACTION_BY_ID[action_id]["fx"])
+    # 基线规则（非本次改动）：T30 封锁加码后贸易收益 +3
+    if action_id == "trade" and turn >= 30:
+        fx[0] = 3
+    window = ACTION_FX_WINDOWS.get(action_id)
+    if window is not None and window[0] <= turn <= window[1]:
+        fx[window[2]] += window[3]
+    return fx
 
 
 def turn_date(turn):
@@ -395,11 +474,10 @@ class Game:
             aid = picks[cat]
             if ACTION_CATEGORY.get(aid) != cat:
                 raise ValueError(f"turn {self.turn}: {aid} is not a {cat} action")
+            if not action_unlocked(aid, self.turn, self):
+                raise ValueError(f"turn {self.turn}: {aid} is locked")
             self.action_counts[aid] += 1
-            fx = list(ACTION_BY_ID[aid]["fx"])
-            # 美军封锁加码后（T30 起）贸易收益减半
-            if aid == "trade" and self.turn >= 30:
-                fx[0] = 3
+            fx = effective_fx(aid, self.turn)
             # 科技满级后再升级只有操练收益
             if aid == "upgrade" and self.tech >= TECH_MAX:
                 fx = [-3, 0, 3, 0]
@@ -472,9 +550,11 @@ class Game:
         return (grade, score)
 
 
-def grade(total, money, people, army, diplo, lines=(267, 220)):
-    """评级线按系列方法定：低噪声近最优最高合计 314 的 85%/70%
-    = 267/220（四舍五入）。短板只降一档。"""
+def grade(total, money, people, army, diplo, lines=(337, 277)):
+    """评级线按束搜索最优重算（补丁 1）：改动后束最优 397
+    （宽 5,000/10,000 均为 397，zero 模式），
+    ⌊397×85%⌋/⌊397×70%⌋ = 337/277。短板只降一档。
+    旧线 267/220 基于低噪声搜索 314，属低估，已纠正。"""
     hi, lo = lines
     if total >= hi:
         g = 2
@@ -516,9 +596,9 @@ def choose_actions(game, persona, rng):
     for cat, acts in ACTIONS.items():
         best, best_score = None, None
         for a in acts:
-            fx = list(a["fx"])
-            if a["id"] == "trade" and game.turn >= 30:
-                fx[0] = 3
+            if not action_unlocked(a["id"], game.turn, game):
+                continue
+            fx = effective_fx(a["id"], game.turn)
             if a["id"] == "upgrade" and game.tech >= TECH_MAX:
                 fx = [-3, 0, 3, 0]
             score = sum(weights[i] * fx[i] for i in range(4))
@@ -556,8 +636,9 @@ def run_game(strategy, seed):
     game = Game(rng)
     while game.alive and game.turn <= NUM_TURNS:
         if strategy == "random":
-            picks = {cat: rng.choice(acts)["id"]
-                     for cat, acts in ACTIONS.items()}
+            picks = {cat: rng.choice(
+                [a for a in acts if action_unlocked(a["id"], game.turn, game)])["id"]
+                for cat, acts in ACTIONS.items()}
             for card in ("siege", "guerrilla", "tirad"):
                 if game.card_ready(card) and rng.random() < 0.5:
                     game.play_card(card)
@@ -589,8 +670,9 @@ def run_game(strategy, seed):
     return result
 
 
-def summarize(strategy, games, seed0):
-    results = [run_game(strategy, seed0 + i) for i in range(games)]
+def summarize(strategy, games, seed0, results=None):
+    if results is None:
+        results = [run_game(strategy, seed0 + i) for i in range(games)]
     survivors = [r for r in results if r["survived"]]
     deaths = [r for r in results if not r["survived"]]
     surv_actions = Counter()
