@@ -1,0 +1,448 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1523,
+      "survival_rate": 0.5077,
+      "death_causes": {
+        "invaded": 820,
+        "captured": 449,
+        "diplo_collapse": 145,
+        "bankrupt": 62,
+        "overrun": 1
+      },
+      "median_death_turn": 65,
+      "card_rates": {
+        "retreat": 0.704,
+        "tribal": 0.5527,
+        "tora_bora": 0.5527
+      },
+      "card_rates_survivors": {
+        "retreat": 1.0,
+        "tribal": 1.0,
+        "tora_bora": 1.0
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "contact_tribes",
+        "disperse",
+        "drill",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "neighbors",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 230.8,
+      "survivor_total_max": 310,
+      "survivor_final_mean": {
+        "money": 56.2,
+        "people": 59.6,
+        "army": 94.9,
+        "diplo": 20.1
+      },
+      "rescue_rate": 0.118,
+      "epilogue_grades": {
+        "到手又丢了": 514,
+        "俘获大部巡逻队": 636,
+        "俘获一小队": 95,
+        "俘获整支巡逻队，部落公开庇护": 203,
+        "俘获整支巡逻队": 50,
+        "俘获大部巡逻队，部落公开庇护": 24,
+        "俘获一小队，部落公开庇护": 1
+      }
+    },
+    {
+      "strategy": "mountain_first",
+      "games": 3000,
+      "survived": 1944,
+      "survival_rate": 0.648,
+      "death_causes": {
+        "diplo_collapse": 273,
+        "captured": 399,
+        "invaded": 312,
+        "bankrupt": 72
+      },
+      "median_death_turn": 71.0,
+      "card_rates": {
+        "retreat": 0.8703,
+        "tribal": 0.7357,
+        "tora_bora": 0.7357
+      },
+      "card_rates_survivors": {
+        "retreat": 1.0,
+        "tribal": 1.0,
+        "tora_bora": 1.0
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "contact_tribes",
+        "disperse",
+        "drill",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "neighbors",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 242.5,
+      "survivor_total_max": 320,
+      "survivor_final_mean": {
+        "money": 60.1,
+        "people": 68.9,
+        "army": 94.4,
+        "diplo": 19.1
+      },
+      "rescue_rate": 0.1683,
+      "epilogue_grades": {
+        "俘获大部巡逻队": 760,
+        "俘获一小队": 140,
+        "到手又丢了": 720,
+        "俘获整支巡逻队，部落公开庇护": 274,
+        "俘获大部巡逻队，部落公开庇护": 39,
+        "俘获整支巡逻队": 11
+      }
+    },
+    {
+      "strategy": "fortress",
+      "games": 3000,
+      "survived": 952,
+      "survival_rate": 0.3173,
+      "death_causes": {
+        "bankrupt": 46,
+        "invaded": 1555,
+        "diplo_collapse": 211,
+        "captured": 236
+      },
+      "median_death_turn": 65.0,
+      "card_rates": {
+        "retreat": 0.463,
+        "tribal": 0.3837,
+        "tora_bora": 0.0
+      },
+      "card_rates_survivors": {
+        "retreat": 1.0,
+        "tribal": 1.0,
+        "tora_bora": 0.0
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "contact_tribes",
+        "disperse",
+        "drill",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "neighbors",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 218.0,
+      "survivor_total_max": 298,
+      "survivor_final_mean": {
+        "money": 55.0,
+        "people": 52.1,
+        "army": 94.9,
+        "diplo": 16.1
+      },
+      "rescue_rate": 0.0733,
+      "epilogue_grades": {
+        "俘获大部巡逻队": 360,
+        "到手又丢了": 464,
+        "俘获整支巡逻队，部落公开庇护": 55,
+        "俘获整支巡逻队": 25,
+        "俘获一小队": 42,
+        "俘获大部巡逻队，部落公开庇护": 6
+      }
+    },
+    {
+      "strategy": "diplo_first",
+      "games": 3000,
+      "survived": 999,
+      "survival_rate": 0.333,
+      "death_causes": {
+        "invaded": 1629,
+        "diplo_collapse": 109,
+        "captured": 230,
+        "bankrupt": 33
+      },
+      "median_death_turn": 65,
+      "card_rates": {
+        "retreat": 0.4443,
+        "tribal": 0.367,
+        "tora_bora": 0.312
+      },
+      "card_rates_survivors": {
+        "retreat": 1.0,
+        "tribal": 1.0,
+        "tora_bora": 0.8619
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "contact_tribes",
+        "disperse",
+        "drill",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "neighbors",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 220.8,
+      "survivor_total_max": 298,
+      "survivor_final_mean": {
+        "money": 54.0,
+        "people": 51.8,
+        "army": 95.0,
+        "diplo": 20.0
+      },
+      "rescue_rate": 0.055,
+      "epilogue_grades": {
+        "俘获整支巡逻队": 60,
+        "俘获大部巡逻队": 436,
+        "到手又丢了": 341,
+        "俘获一小队": 54,
+        "俘获整支巡逻队，部落公开庇护": 100,
+        "俘获大部巡逻队，部落公开庇护": 8
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 1663,
+      "survival_rate": 0.5543,
+      "death_causes": {
+        "captured": 512,
+        "invaded": 580,
+        "diplo_collapse": 188,
+        "bankrupt": 57
+      },
+      "median_death_turn": 71,
+      "card_rates": {
+        "retreat": 0.7857,
+        "tribal": 0.613,
+        "tora_bora": 0.613
+      },
+      "card_rates_survivors": {
+        "retreat": 1.0,
+        "tribal": 1.0,
+        "tora_bora": 1.0
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "contact_tribes",
+        "disperse",
+        "drill",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "neighbors",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 233.1,
+      "survivor_total_max": 300,
+      "survivor_final_mean": {
+        "money": 56.1,
+        "people": 63.4,
+        "army": 94.8,
+        "diplo": 18.9
+      },
+      "rescue_rate": 0.1003,
+      "epilogue_grades": {
+        "到手又丢了": 605,
+        "俘获大部巡逻队": 716,
+        "俘获整支巡逻队，部落公开庇护": 214,
+        "俘获一小队": 91,
+        "俘获大部巡逻队，部落公开庇护": 18,
+        "俘获整支巡逻队": 19
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 867,
+      "survival_rate": 0.289,
+      "death_causes": {
+        "invaded": 1336,
+        "diplo_collapse": 152,
+        "captured": 543,
+        "bankrupt": 102
+      },
+      "median_death_turn": 65,
+      "card_rates": {
+        "retreat": 0.5197,
+        "tribal": 0.337,
+        "tora_bora": 0.0
+      },
+      "card_rates_survivors": {
+        "retreat": 1.0,
+        "tribal": 1.0,
+        "tora_bora": 0.0
+      },
+      "actions_in_survivors": [
+        "ambush",
+        "contact_tribes",
+        "disperse",
+        "drill",
+        "fortify",
+        "intel",
+        "mobilize",
+        "negotiate",
+        "neighbors",
+        "patrol",
+        "radio",
+        "ration",
+        "relief",
+        "tax",
+        "un"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 211.7,
+      "survivor_total_max": 294,
+      "survivor_final_mean": {
+        "money": 47.9,
+        "people": 52.9,
+        "army": 95.0,
+        "diplo": 15.9
+      },
+      "rescue_rate": 0.1523,
+      "epilogue_grades": {
+        "到手又丢了": 412,
+        "俘获大部巡逻队": 342,
+        "俘获一小队": 39,
+        "俘获大部巡逻队，部落公开庇护": 5,
+        "俘获整支巡逻队，部落公开庇护": 36,
+        "俘获整支巡逻队": 33
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "invaded": 2978,
+        "bankrupt": 8,
+        "diplo_collapse": 14
+      },
+      "median_death_turn": 65.0,
+      "card_rates": {
+        "retreat": 0.0,
+        "tribal": 0.0,
+        "tora_bora": 0.0
+      },
+      "card_rates_survivors": {
+        "retreat": null,
+        "tribal": null,
+        "tora_bora": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.0073,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 3000
+      },
+      "median_death_turn": 4.0,
+      "card_rates": {
+        "retreat": 0.0,
+        "tribal": 0.0,
+        "tora_bora": 0.0
+      },
+      "card_rates_survivors": {
+        "retreat": null,
+        "tribal": null,
+        "tora_bora": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 1.0,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "mountain_first",
+      "fortress",
+      "diplo_first",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 7948,
+    "survival_rate": 0.4416,
+    "card_rates": {
+      "retreat": 0.6312,
+      "tribal": 0.4982,
+      "tora_bora": 0.3689
+    },
+    "actions_in_survivors": [
+      "ambush",
+      "contact_tribes",
+      "disperse",
+      "drill",
+      "fortify",
+      "intel",
+      "mobilize",
+      "negotiate",
+      "neighbors",
+      "patrol",
+      "radio",
+      "ration",
+      "relief",
+      "tax",
+      "un"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
