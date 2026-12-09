@@ -74,8 +74,18 @@ def _neutralize(game):
 
 
 def _play_to(game, target_turn, choose=None):
-    """Play until the game reaches target_turn (turn start)."""
+    """Play until the game reaches target_turn (turn start). Long hops
+    (turn >= 40) get a money top-up when the bankroll runs thin: the
+    hop is only a vehicle to reach a turn -- every test that hops far
+    then _neutralize()s and sets exact resources -- and since v2.9 the
+    steady rotation no longer survives to T73 on its own (it dies of
+    money around T57-T68). Without the top-up the hop ends early and
+    the manual turn under test raises 'game already over'. The top-up
+    never applies before turn 40, so the early-hop tests (dates,
+    Tippecanoe, bribe, join-bonus) see the untouched rotation."""
     while not game.over and game.turn < target_turn:
+        if game.turn >= 40 and game.money < 10:
+            game.money = 40
         game.play_turn((choose or _base_choice)(game))
     return game
 
@@ -97,18 +107,18 @@ def test_dates():
 def test_fur_yield():
     check("fur T1", sim.fur_yield(1) == 7)
     check("fur T24", sim.fur_yield(24) == 7)
-    check("fur T25", sim.fur_yield(25) == 5)
-    check("fur T48", sim.fur_yield(48) == 5)
-    check("fur T49", sim.fur_yield(49) == 3)
-    check("fur T73", sim.fur_yield(73) == 3)
+    check("fur T25", sim.fur_yield(25) == 4)
+    check("fur T48", sim.fur_yield(48) == 4)
+    check("fur T49", sim.fur_yield(49) == 2)
+    check("fur T73", sim.fur_yield(73) == 2)
 
 
 def test_whiskey_and_ban():
-    # No ban: people -2, army -1 (T1: fur/raid/probe, event {}).
+    # No ban: people -3, army -1 (T1: fur/raid/probe, event {}).
     g = sim.Game(rng=_NeverCollapseRng())
     g.play_turn({"internal": "fur", "military": "raid", "diplo": "probe"})
-    check("whiskey people -2", g.people == 55 - 2 - 2 - 1,
-          "people=%d" % g.people)  # probe -2, raid -1, whiskey -2
+    check("whiskey people -3", g.people == 55 - 3 - 2 - 1,
+          "people=%d" % g.people)  # probe -2, raid -1, whiskey -3
     check("whiskey army -1", g.army == 30 + 2 - 1, "army=%d" % g.army)
     # Ban: people +3, army stable (no whiskey drain).
     g = sim.Game(rng=_NeverCollapseRng())
@@ -151,7 +161,7 @@ def test_bribe():
     g.play_turn({"internal": "fur", "military": "raid", "diplo": "probe"})
     check("bribe default refuse", g.bribe_choice == "refuse"
           and g.bribe_refused and not g.bribe_accepted)
-    check("bribe refuse people +2", g.people == before_people - 3,
+    check("bribe refuse people +2", g.people == before_people - 4,
           "people=%d before=%d" % (g.people, before_people))
     # Accept: +8 money, -5 people, blocks the alliance.
     g = sim.Game(rng=_NeverCollapseRng())
@@ -211,7 +221,7 @@ def test_alliance():
     g.play_turn({"internal": "fur", "military": "raid", "diplo": "probe",
                  "alliance": True})
     check("alliance taken", g.alliance and g.alliance_turn == 13)
-    check("alliance fx", g.army == 40 + 2 - 1 + 20 and g.people == 60 - 2 - 1 - 2 + 15,
+    check("alliance fx", g.army == 40 + 2 - 1 + 20 and g.people == 60 - 3 - 2 - 1 + 15,
           "army=%d people=%d" % (g.army, g.people))
     # Join bonus: every 4th turn after the alliance, +2 army / +1 people.
     joined = [h for h in g.history if h["join_this_turn"]]
@@ -300,8 +310,8 @@ def test_prohibition():
     g.play_turn({"internal": "fur", "military": "raid", "diplo": "probe"})
     check("prohibition auto people +3",
           g.people == before[1] + 3 - 2 - 1 - 2, "people=%d" % g.people)
-    check("prohibition auto money -3",
-          g.money == before[0] + 7 + 2 - 2 - 3, "money=%d" % g.money)
+    check("prohibition auto money -5",
+          g.money == before[0] + 7 + 2 - 2 - 5, "money=%d" % g.money)
     check("prohibition army stable", g.army == before[2] + 2,
           "army=%d" % g.army)
 
@@ -391,8 +401,8 @@ def test_epilogue():
 
 
 def test_grade():
-    check("rating lines set", sim.RATING_SOLID == 337
-          and sim.RATING_STEADY == 278,
+    check("rating lines set", sim.RATING_SOLID == 305
+          and sim.RATING_STEADY == 251,
           "solid=%d steady=%d" % (sim.RATING_SOLID, sim.RATING_STEADY))
     check("grade solid", sim.grade(100, 100, 97, 100)["rating"] == "根基已固")
     check("grade solid line", sim.grade(84, 84, 84, 85)["rating"] == "根基已固")
@@ -401,7 +411,12 @@ def test_grade():
     check("grade money shortfall downgrades",
           sim.grade(0, 100, 100, 100)["rating"] == "根基不稳")
     check("grade people shortfall downgrades",
-          sim.grade(100, 19, 100, 100)["rating"] == "根基不稳")
+          # v2.9 lines (305/251): total 259 lands on 勉强稳住, and the
+          # people shortfall (19 < 20) downgrades one tier to 根基不稳.
+          # (v2.5's (100, 19, 100, 100) totalled 319, which was below
+          # the old solid line 337; under the new lines 319 is solid,
+          # so the same input only downgrades to 勉强稳住.)
+          sim.grade(100, 19, 100, 40)["rating"] == "根基不稳")
     check("grade no double downgrade",
           sim.grade(0, 19, 100, 100)["rating"] == "根基不稳")
 
@@ -462,11 +477,12 @@ def test_blocked_fallback_overflow():
     check("diplo 100 fallback is prophet", len(fb) == 1 and fb[0]["id"] == "prophet",
           "%r" % fb)
     # Overflow conversion: army 99 + drill (+5) -> army 100, people +1.
+    # People: 50, whiskey -3 (v2.9), probe -2, overflow +1.
     g = sim.Game(rng=_NeverCollapseRng())
     g.army, g.people = 99, 50
     g.play_turn({"internal": "fur", "military": "drill", "diplo": "probe"})
     check("overflow converts to people +1",
-          g.army == 100 and g.people == 50 - 2 - 2 + 1,
+          g.army == 100 and g.people == 50 - 3 - 2 + 1,
           "army=%d people=%d" % (g.army, g.people))
 
 

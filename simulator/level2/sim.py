@@ -15,9 +15,9 @@ Turn order (mirrors level 1): (0) card plays (alliance / muskets /
 prohibition -- one-off spends, none of them an action point); (1) three
 actions internal -> military -> diplo, with per-action overflow
 conversion; (2) whiskey: white traders sell whiskey every turn
-(people -2, army -1) UNLESS the player took the ban action this turn
+(people -3, army -1) UNLESS the player took the ban action this turn
 or the prohibition card is active (then people +3, army stable, and
-the card costs -3 money/turn maintenance); (3) fixed event (base
+the card costs -5 money/turn maintenance); (3) fixed event (base
 10-turn cycle + dated anchors + the T4 Tippecanoe / T12 bribe / T32
 Detroit-eve / T58 Fort Meigs / T73 Thames markers, the alliance
 join-bonus every 4 turns after the alliance, the British demands every
@@ -44,12 +44,67 @@ Cards (DESIGN.md §四, locked):
 3. 禁酒令 (hidden): needs alliance taken, prophet won
    (win_prophet at least once), people >= 55. Cost -6 money. Effect:
    prohibition auto-applies every turn (people +3, army stable,
-   -3 money/turn maintenance), no internal action spent -- one extra
+   -5 money/turn maintenance), no internal action spent -- one extra
    action point per turn, effectively. The manual ban action is then
    locked (redundant).
 
 Fur trade is the tax of this level: yield declines as the war disrupts
-trade (T1-24: 7, T25-48: 5, T49+: 3).
+trade (T1-24: 7, T25-48: 4, T49+: 2).
+
+# v2.9 difficulty tightening (2026-12-08, Kurt approved): the level was
+# too easy -- 8 steady strategies 5000/5000 (100%) in run_all_5k, and
+# 70000/70000 in the 1M re-run; reasonable-play survival target 30%-50%
+# not met. Loosest holes, all numbers only (card prerequisites, Thames
+# gates and the epilogue rules are untouched):
+#   - fur yield 7/5/3 -> 7/4/2: the money engine was fine early and
+#     fat late; the cut is mid/late only (~49 money over 73 turns) so
+#     the early card rush still works.
+#   - whiskey people -2 -> -3: patrol (+2 people) used to single-handedly
+#     cover the whiskey drain, which is exactly why the level played
+#     itself; at -3 the player must also ban or take the prohibition
+#     card, and the no-prohibition route pays every turn. This is the
+#     one lever that taxes people instead of money. Note from the v3
+#     probe: the no-card and bribe routes die of MONEY at T73 (they pay
+#     for whiskey with ban/relief turns) -- whiskey kills through the
+#     wallet, not directly through people.
+#   - raid money is UNCHANGED at +2 in v5 (v4 tried +1 and overshot:
+#     the v4 probe came back 0/30,000 -- the raid cut killed all five
+#     v3 survivors, whose money paths all run within ~30-40 of zero).
+#     Levy money (+5) is unchanged.
+#   - prohibition maintenance -3 -> -4 -> -5 (v5, v6): the v3 probe
+#     landed at 5/8 steady strategies surviving (62.5%) with the
+#     survivors ending on money 29-44; -4 cost the two
+#     prohibition-takers ~20 money (their slack fell to 9, totals
+#     336/338 -> 302) but did not kill them -- the scripts adapt
+#     (levy triggers, later card timing), so the naive "-1 x 55 turns
+#     = -55" never materialises. -5 is sized to finish the job:
+#     another ~20 money off the two prohibition-takers (slack 9)
+#     should kill exactly them and land pooled survival at 3/8 =
+#     37.5%. The card is still good value at -5 (the freed fur slot
+#     earns +7/+4/+2 across the fur segments, and +3 people/turn is
+#     the only thing that stops the whiskey bleed). Honest caveat, to
+#     be checked against the beam: this lever kills the two
+#     highest-total v2.5 scripts first -- the scripts are stale
+#     (written for v2.5 numbers, they pay -26 for cards on a rotation
+#     that no longer fits), and the beam is the arbiter of whether the
+#     card path itself still wins. If the beam's best route still takes
+#     all three cards, the design is sound and the scripts are just
+#     stale; if the beam goes no-card, this lever is wrong and the
+#     package must be rethought.
+#   - v1 of this package (fur 5/4/2, raid 0, whiskey -3) OVERSHOT and
+#     was discarded: beam w5k emptied at T57, money-objective beam at
+#     T59 -- the post-prohibition economy went flat so the early bleed
+#     was never repaid.
+#   - v2 (fur 6/4/3, raid +1, levy +3, whiskey -3) ALSO OVERSHOT and
+#     was discarded: beam w5k reached T73 but only with a degenerate
+#     no-card route (best total 237, people 1, bribe accepted), and
+#     run_all 75,000 games came back 0/75,000 -- every strategy died of
+#     money, steady_rotation deterministically at T20 after paying -26
+#     for the three cards. Lesson: the early game is balanced on a
+#     knife's edge (the card rush just barely works), so income cuts
+#     must NOT touch the early game; v3 cuts mid/late money and taxes
+#     people instead, with early income (fur 7, raid +2, levy +5)
+#     fully intact.
 
 Standard library only. Strategies are plain modules exposing
 choose(state), exactly as in level 1.
@@ -174,7 +229,7 @@ EVENTS = _build_events()
 #
 # Prohibition (禁酒令, hidden): prerequisites alliance taken, prophet
 # won, people >= 55. Cost PROHIBITION_COST = 6 money. Effect: the
-# whiskey step flips to people +3 / army stable / money -2 per turn,
+# whiskey step flips to people +3 / army stable / money -5 per turn,
 # with no internal action spent. The manual ban action is locked
 # while the card is active.
 #
@@ -215,7 +270,7 @@ MUSKETS_ARMY = 25
 MUSKETS_DEMAND_EVERY = 10
 MUSKETS_DEMAND_DIPLO = 2
 PROHIBITION_COST = 6
-PROHIBITION_MAINTENANCE = 3
+PROHIBITION_MAINTENANCE = 5
 EPILOGUE_KEEP_DIPLO = 50
 EPILOGUE_BATCH_BONUS = 5
 EPILOGUE_ARMY_BANDS = ((80, 3), (60, 2), (40, 1))  # army >= X -> batches
@@ -268,10 +323,13 @@ RATING_TIERS = ["根基不稳", "勉强稳住", "根基已固"]
 
 # Rating lines, set by the beam search (best no-shortfall total x 85%/70%,
 # the same method level 1 used for its 208/172 and 339/279 lines).
-# Placeholder until the first beam run lands; test_replay asserts the
-# beam-derived values.
-RATING_SOLID = 337
-RATING_STEADY = 278
+# v2.9 beam (width 5000/10000): best no-shortfall total 359 (w10k;
+# w5k 358, a 1-point beam-width gap), ending 64/98/97/100 with all
+# three cards (alliance T13, muskets T14, prohibition T46), so
+# solid = 305, steady = 251. v2.5 was 337/278 off a 397 beam.
+# test_replay asserts these values.
+RATING_SOLID = 305
+RATING_STEADY = 251
 
 
 def fur_yield(turn):
@@ -279,8 +337,8 @@ def fur_yield(turn):
     if turn <= 24:
         return 7
     if turn <= 48:
-        return 5
-    return 3
+        return 4
+    return 2
 
 
 _FX_BY_ID = {}
@@ -628,7 +686,7 @@ class Game:
             stats["people"] += 3
             stats["money"] -= PROHIBITION_MAINTENANCE
         elif not self.ban_this_turn:
-            stats["people"] -= 2
+            stats["people"] -= 3
             stats["army"] -= 1
 
         # 3. fixed event.
