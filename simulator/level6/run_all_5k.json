@@ -1,0 +1,492 @@
+{
+  "games_per_strategy": 9375,
+  "total_games": 75000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 9375,
+      "survived": 3980,
+      "survival_rate": 0.4245,
+      "death_causes": {
+        "bankrupt": 1054,
+        "diplo_collapse": 3147,
+        "captured": 261,
+        "people_collapse": 510,
+        "government_collapse": 227,
+        "army_collapse": 196
+      },
+      "median_death_turn": 90,
+      "card_rates": {
+        "siege": 0.9951,
+        "guerrilla": 0.9765,
+        "tirad": 0.8018
+      },
+      "card_rates_survivors": {
+        "siege": 1.0,
+        "guerrilla": 1.0,
+        "tirad": 0.9204
+      },
+      "actions_in_survivors": [
+        "church",
+        "drill",
+        "exile_support",
+        "fortify_front",
+        "intel",
+        "local_forces",
+        "mobilize_luzon",
+        "mobilize_visayas",
+        "negotiate",
+        "pass_prep",
+        "raid_supply",
+        "recognition",
+        "relief",
+        "smuggling",
+        "tax",
+        "trade",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 137.4,
+      "survivor_total_max": 262,
+      "survivor_final_mean": {
+        "money": 18.0,
+        "people": 35.5,
+        "army": 68.9,
+        "diplo": 15.0
+      },
+      "rescue_rate": 0.3407,
+      "epilogue_grades": {
+        "到手又丢了": 2032,
+        "重创美军": 774,
+        "全身而退": 284,
+        "留了个念想": 639,
+        "大仇得报": 251
+      }
+    },
+    {
+      "strategy": "siege_first",
+      "games": 9375,
+      "survived": 4264,
+      "survival_rate": 0.4548,
+      "death_causes": {
+        "bankrupt": 2409,
+        "diplo_collapse": 2240,
+        "captured": 187,
+        "army_collapse": 97,
+        "government_collapse": 132,
+        "people_collapse": 46
+      },
+      "median_death_turn": 99,
+      "card_rates": {
+        "siege": 0.9987,
+        "guerrilla": 0.9826,
+        "tirad": 0.976
+      },
+      "card_rates_survivors": {
+        "siege": 1.0,
+        "guerrilla": 1.0,
+        "tirad": 1.0
+      },
+      "actions_in_survivors": [
+        "church",
+        "drill",
+        "exile_support",
+        "fortify_front",
+        "intel",
+        "local_forces",
+        "mobilize_luzon",
+        "mobilize_visayas",
+        "negotiate",
+        "pass_prep",
+        "raid_supply",
+        "recognition",
+        "relief",
+        "smuggling",
+        "tax",
+        "trade",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 147.7,
+      "survivor_total_max": 240,
+      "survivor_final_mean": {
+        "money": 18.3,
+        "people": 39.9,
+        "army": 72.2,
+        "diplo": 17.4
+      },
+      "rescue_rate": 0.4518,
+      "epilogue_grades": {
+        "重创美军": 997,
+        "到手又丢了": 1830,
+        "全身而退": 204,
+        "留了个念想": 709,
+        "大仇得报": 524
+      }
+    },
+    {
+      "strategy": "front_fortress",
+      "games": 9375,
+      "survived": 2097,
+      "survival_rate": 0.2237,
+      "death_causes": {
+        "captured": 255,
+        "diplo_collapse": 5664,
+        "people_collapse": 813,
+        "bankrupt": 133,
+        "government_collapse": 189,
+        "army_collapse": 224
+      },
+      "median_death_turn": 69.0,
+      "card_rates": {
+        "siege": 0.9934,
+        "guerrilla": 0.9778,
+        "tirad": 0.0
+      },
+      "card_rates_survivors": {
+        "siege": 1.0,
+        "guerrilla": 1.0,
+        "tirad": 0.0
+      },
+      "actions_in_survivors": [
+        "church",
+        "drill",
+        "exile_support",
+        "fortify_front",
+        "intel",
+        "local_forces",
+        "mobilize_luzon",
+        "mobilize_visayas",
+        "negotiate",
+        "pass_prep",
+        "raid_supply",
+        "recognition",
+        "relief",
+        "smuggling",
+        "tax",
+        "trade",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 131.3,
+      "survivor_total_max": 224,
+      "survivor_final_mean": {
+        "money": 19.4,
+        "people": 33.0,
+        "army": 67.3,
+        "diplo": 11.5
+      },
+      "rescue_rate": 0.1766,
+      "epilogue_grades": {
+        "全身而退": 177,
+        "到手又丢了": 1381,
+        "大仇得报": 55,
+        "留了个念想": 221,
+        "重创美军": 263
+      }
+    },
+    {
+      "strategy": "trade_diplo",
+      "games": 9375,
+      "survived": 3242,
+      "survival_rate": 0.3458,
+      "death_causes": {
+        "diplo_collapse": 3834,
+        "government_collapse": 245,
+        "captured": 344,
+        "people_collapse": 1312,
+        "army_collapse": 319,
+        "bankrupt": 79
+      },
+      "median_death_turn": 77,
+      "card_rates": {
+        "siege": 0.9847,
+        "guerrilla": 0.9673,
+        "tirad": 0.0
+      },
+      "card_rates_survivors": {
+        "siege": 1.0,
+        "guerrilla": 1.0,
+        "tirad": 0.0
+      },
+      "actions_in_survivors": [
+        "church",
+        "drill",
+        "exile_support",
+        "fortify_front",
+        "intel",
+        "local_forces",
+        "mobilize_luzon",
+        "mobilize_visayas",
+        "negotiate",
+        "pass_prep",
+        "raid_supply",
+        "recognition",
+        "relief",
+        "smuggling",
+        "tax",
+        "trade",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 130.8,
+      "survivor_total_max": 259,
+      "survivor_final_mean": {
+        "money": 18.9,
+        "people": 30.3,
+        "army": 67.0,
+        "diplo": 14.6
+      },
+      "rescue_rate": 0.221,
+      "epilogue_grades": {
+        "重创美军": 516,
+        "大仇得报": 203,
+        "留了个念想": 532,
+        "到手又丢了": 1720,
+        "全身而退": 271
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 9375,
+      "survived": 3231,
+      "survival_rate": 0.3446,
+      "death_causes": {
+        "bankrupt": 870,
+        "diplo_collapse": 4143,
+        "army_collapse": 383,
+        "captured": 280,
+        "people_collapse": 108,
+        "government_collapse": 360
+      },
+      "median_death_turn": 79.0,
+      "card_rates": {
+        "siege": 0.9926,
+        "guerrilla": 0.9793,
+        "tirad": 0.782
+      },
+      "card_rates_survivors": {
+        "siege": 1.0,
+        "guerrilla": 1.0,
+        "tirad": 0.9195
+      },
+      "actions_in_survivors": [
+        "church",
+        "drill",
+        "exile_support",
+        "fortify_front",
+        "intel",
+        "local_forces",
+        "mobilize_luzon",
+        "mobilize_visayas",
+        "negotiate",
+        "pass_prep",
+        "raid_supply",
+        "recognition",
+        "relief",
+        "smuggling",
+        "tax",
+        "trade",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 141.1,
+      "survivor_total_max": 248,
+      "survivor_final_mean": {
+        "money": 20.4,
+        "people": 39.1,
+        "army": 68.2,
+        "diplo": 13.4
+      },
+      "rescue_rate": 0.2565,
+      "epilogue_grades": {
+        "到手又丢了": 1806,
+        "留了个念想": 436,
+        "大仇得报": 146,
+        "全身而退": 303,
+        "重创美军": 540
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 9375,
+      "survived": 1897,
+      "survival_rate": 0.2023,
+      "death_causes": {
+        "diplo_collapse": 5421,
+        "bankrupt": 766,
+        "people_collapse": 962,
+        "army_collapse": 93,
+        "captured": 148,
+        "government_collapse": 88
+      },
+      "median_death_turn": 72.0,
+      "card_rates": {
+        "siege": 0.9958,
+        "guerrilla": 0.9743,
+        "tirad": 0.0
+      },
+      "card_rates_survivors": {
+        "siege": 1.0,
+        "guerrilla": 1.0,
+        "tirad": 0.0
+      },
+      "actions_in_survivors": [
+        "church",
+        "drill",
+        "exile_support",
+        "fortify_front",
+        "intel",
+        "local_forces",
+        "mobilize_luzon",
+        "mobilize_visayas",
+        "negotiate",
+        "pass_prep",
+        "raid_supply",
+        "recognition",
+        "relief",
+        "smuggling",
+        "tax",
+        "trade",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 131.0,
+      "survivor_total_max": 237,
+      "survivor_final_mean": {
+        "money": 16.7,
+        "people": 32.2,
+        "army": 71.0,
+        "diplo": 11.0
+      },
+      "rescue_rate": 0.3233,
+      "epilogue_grades": {
+        "到手又丢了": 1346,
+        "留了个念想": 180,
+        "全身而退": 68,
+        "重创美军": 255,
+        "大仇得报": 48
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 9375,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "army_collapse": 5995,
+        "government_collapse": 2409,
+        "people_collapse": 490,
+        "bankrupt": 353,
+        "diplo_collapse": 127,
+        "captured": 1
+      },
+      "median_death_turn": 21,
+      "card_rates": {
+        "siege": 0.0,
+        "guerrilla": 0.0,
+        "tirad": 0.0
+      },
+      "card_rates_survivors": {
+        "siege": null,
+        "guerrilla": null,
+        "tirad": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.1975,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 9375,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 8416,
+        "surrendered": 935,
+        "government_collapse": 23,
+        "army_collapse": 1
+      },
+      "median_death_turn": 5,
+      "card_rates": {
+        "siege": 0.2,
+        "guerrilla": 0.0004,
+        "tirad": 0.0
+      },
+      "card_rates_survivors": {
+        "siege": null,
+        "guerrilla": null,
+        "tirad": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.9025,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "siege_first",
+      "front_fortress",
+      "trade_diplo",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 56250,
+    "survived": 18711,
+    "survival_rate": 0.3326,
+    "card_rates": {
+      "siege": 0.9934,
+      "guerrilla": 0.9763,
+      "tirad": 0.4266
+    },
+    "actions_in_survivors": [
+      "church",
+      "drill",
+      "exile_support",
+      "fortify_front",
+      "intel",
+      "local_forces",
+      "mobilize_luzon",
+      "mobilize_visayas",
+      "negotiate",
+      "pass_prep",
+      "raid_supply",
+      "recognition",
+      "relief",
+      "smuggling",
+      "tax",
+      "trade",
+      "upgrade"
+    ],
+    "survivor_action_usage": {
+      "church": 897186,
+      "drill": 572970,
+      "exile_support": 647,
+      "fortify_front": 71111,
+      "intel": 19655,
+      "local_forces": 87793,
+      "mobilize_luzon": 25794,
+      "mobilize_visayas": 28132,
+      "negotiate": 1241228,
+      "pass_prep": 39352,
+      "raid_supply": 1284012,
+      "recognition": 73655,
+      "relief": 596278,
+      "smuggling": 1991,
+      "tax": 1362534,
+      "trade": 305435,
+      "upgrade": 352719
+    },
+    "action_count_in_survivors": 17
+  }
+}
