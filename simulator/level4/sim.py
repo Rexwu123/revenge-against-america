@@ -52,6 +52,7 @@ ACTIONS = {
         {"id": "repair_fort",    "name": "修缮港口炮台",       "fx": (-5, 1, 2, 0)},
         {"id": "keep_flagship",  "name": "马舒达号留港待命",   "fx": (-2, 0, 1, 0)},
         {"id": "patrol",         "name": "地中海护航巡逻",     "fx": (-3, 2, 3, 0)},
+        {"id": "coast_guard",    "name": "近岸警戒",           "fx": (-3, 2, 2, 0)},
         {"id": "hide_ships",     "name": "藏船布日与奥兰",     "fx": (-3, 0, 1, 0)},
     ],
     "diplo": [
@@ -64,6 +65,58 @@ ACTIONS = {
 }
 ACTION_BY_ID = {a["id"]: a for cat in ACTIONS.values() for a in cat}
 ACTION_CATEGORY = {a["id"]: cat for cat, acts in ACTIONS.items() for a in acts}
+
+# ------------------------------------------------------------ 回合变化（v2.10，复制第 1 关 v2.8）
+# 分章（历史锚点）：Ch1 T1-10 政变与迪凯特来袭（冻结：T7-T10 是旗舰牌
+# 前提的三回合窗口 + 转折集群）；Ch2 T11-31 六国开战与禁卫军骚动；
+# Ch3 T32-50 欧洲施压与英荷集结；Ch4 T51-63 炮轰与第二份条约。
+# 改动预算：新行动 1（近岸警戒，T49-51 军事，全面弱于巡逻：金钱/民心
+# 相同、军事 +2 < +3）；锁定窗口 1（巡逻 T49-51，英荷舰队集结并炮轰，
+# 护航船队无法出海；巡逻不是任何牌的前提，军事列仍有 5 个可选行动）；
+# 效果削弱 2（各改一个数）；改名 2；无衰减规则——炮台衰减会破坏正面
+# 防御/隐藏牌互斥（炮台从 4 跌回 3 会重新解锁藏船牌），故不设衰减。
+# 削弱全部避开金钱与民心（破产是头号死因，约占合理打法死亡的 60-70%；
+# 民心是第二短板）：只削军事/外交。
+# 注：谈判削弱（外交 +3 -> +2，T32-50）已砍——分阶段探针显示它单项
+#  代价 2.7 个百分点存活（谈判是主力外交行动，19 回合累计丢 10+ 外交），
+#  与巡逻锁定叠加会把存活压到 30% 下限之下；外交列的回合变化由奥斯曼
+#  削弱承担。
+COAST_GUARD_START, COAST_GUARD_END = 49, 51
+PATROL_LOCK_START, PATROL_LOCK_END = 49, 51
+DRILL_WEAK_START, DRILL_WEAK_END = 51, 63
+OTTOMAN_WEAK_START, OTTOMAN_WEAK_END = 32, 50
+
+
+def action_unlocked(action_id, turn):
+    """行动是否在该回合可选（锁定窗口 / 新行动出现窗口）。"""
+    if action_id == "patrol":
+        return not (PATROL_LOCK_START <= turn <= PATROL_LOCK_END)
+    if action_id == "coast_guard":
+        return COAST_GUARD_START <= turn <= COAST_GUARD_END
+    return True
+
+
+def action_display_name(action_id, turn):
+    """行动在该回合的显示名（随时期改名，数值含义不变）。"""
+    if action_id == "drill" and DRILL_WEAK_START <= turn <= DRILL_WEAK_END:
+        return "炮火后的操练"
+    if action_id == "ottoman" and OTTOMAN_WEAK_START <= turn <= OTTOMAN_WEAK_END:
+        return "迟来的宗主援军"
+    return ACTION_BY_ID[action_id]["name"]
+
+
+def effective_fx(action_id, turn, flagship=False):
+    """该回合该行动的实际效果（窗口削弱 + 旗舰私掠减半）。
+    原内联在 play_turn / choose_actions 里的私掠规则收进此处，
+    数值不变：旗舰留港后私掠税入减半（+6 -> +3）。返回 tuple。"""
+    fx = list(ACTION_BY_ID[action_id]["fx"])
+    if action_id == "drill" and DRILL_WEAK_START <= turn <= DRILL_WEAK_END:
+        fx[2] = 3  # 炮轰之后禁卫军士气低落，操练效果打折：军事 +4 -> +3
+    elif action_id == "ottoman" and OTTOMAN_WEAK_START <= turn <= OTTOMAN_WEAK_END:
+        fx[2] = 1  # 维也纳会议后奥斯曼宗主自顾不暇，援军缩水：军事 +2 -> +1
+    if action_id == "privateer_tax" and flagship:
+        fx[0] = 3
+    return tuple(fx)
 
 # 随机冲击（每回合掷一次）：(概率上限, id, fx)
 SHOCKS = [
@@ -258,7 +311,7 @@ class Game:
             self.apply((-4, -4, 0, -3))
             return "decatur_at_algiers"
         if t == 10:
-            # 1815 年 7 月 3 日格里埃号上的被迫签约
+            # T10 格里埃号上的被迫签约
             if self.flagship_lost or not self.cards["flagship"]:
                 self.die("forced_treaty")
                 return "forced_treaty"
@@ -382,12 +435,11 @@ class Game:
             aid = picks[cat]
             if ACTION_CATEGORY.get(aid) != cat:
                 raise ValueError(f"turn {self.turn}: {aid} is not a {cat} action")
+            if not action_unlocked(aid, self.turn):
+                raise ValueError(f"turn {self.turn}: {aid} is locked")
             self.action_counts[aid] += 1
-            fx = list(ACTION_BY_ID[aid]["fx"])
-            # 旗舰留港后私掠收入断了：私掠税入收益减半
-            if aid == "privateer_tax" and self.cards["flagship"]:
-                fx[0] = 3
-            self.apply(tuple(fx))
+            # 实际效果走 effective_fx（含窗口削弱与旗舰私掠减半）
+            self.apply(effective_fx(aid, self.turn, self.cards["flagship"]))
             if aid == "repair_fort":
                 self.fort_repaired = True
                 self.fort = min(FORT_MAX, self.fort + 1)
@@ -461,9 +513,11 @@ class Game:
         return (grade, score)
 
 
-def grade(total, money, people, army, diplo, lines=(280, 231)):
-    """评级线按系列方法定：低噪声近最优最高合计 330 的 85%/70%
-    = 280/231（四舍五入）。短板只降一档。"""
+def grade(total, money, people, army, diplo, lines=(311, 256)):
+    """评级线按系列方法定：零模式束搜索最优合计 366 的 85%/70% 下取整
+    = 311/256（v2.10；基线束宽 5000/10000 最优 364/369，改后束 361/366，
+    取改后较高者 366。旧线 280/231 来自低噪声近最优 330，是低估，按补丁 1
+    修正，不代表难度增加）。短板只降一档。"""
     hi, lo = lines
     if total >= hi:
         g = 2
@@ -508,9 +562,9 @@ def choose_actions(game, persona, rng):
     for cat, acts in ACTIONS.items():
         best, best_score = None, None
         for a in acts:
-            fx = list(a["fx"])
-            if a["id"] == "privateer_tax" and game.cards["flagship"]:
-                fx[0] = 3
+            if not action_unlocked(a["id"], game.turn):
+                continue
+            fx = effective_fx(a["id"], game.turn, game.cards["flagship"])
             score = sum(weights[i] * fx[i] for i in range(4))
             # 战略加成：牌链、炮台、藏船
             if cfg["cards"] and game.turn <= 10:
@@ -544,7 +598,8 @@ def run_game(strategy, seed):
     game = Game(rng)
     while game.alive and game.turn <= NUM_TURNS:
         if strategy == "random":
-            picks = {cat: rng.choice(acts)["id"]
+            picks = {cat: rng.choice([a["id"] for a in acts
+                                      if action_unlocked(a["id"], game.turn)])
                      for cat, acts in ACTIONS.items()}
             for card in ("flagship", "alliance", "hide_port"):
                 if game.card_ready(card) and rng.random() < 0.5:

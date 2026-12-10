@@ -142,12 +142,53 @@ def main():
     check("epilogue empty", g.epilogue("capture") == ("空手而归", 0))
     check("epilogue consolidate", g.epilogue("consolidate") == ("全身而退", 0))
 
-    # 评级线 280/231（最优 330 的 85%/70%），短板只降一档
-    check("grade hi", sim.grade(280, 50, 50, 90, 44) == "根基已固")
-    check("grade mid", sim.grade(231, 50, 50, 90, 3) == "根基不稳")
-    check("grade mid clean", sim.grade(231, 40, 50, 80, 23) == "勉强稳住")
-    check("grade low", sim.grade(230, 40, 50, 80, 22) == "根基不稳")
-    check("grade shortboard", sim.grade(300, 0, 70, 100, 90) == "勉强稳住")
+    # 评级线 311/256（零模式束最优 366 的 85%/70% 下取整），短板只降一档
+    check("grade hi", sim.grade(311, 80, 70, 90, 71) == "根基已固")
+    check("grade hi shortboard", sim.grade(311, 100, 15, 100, 96) == "勉强稳住")
+    check("grade hi minus 1", sim.grade(310, 80, 70, 90, 70) == "勉强稳住")
+    check("grade steady", sim.grade(256, 60, 60, 70, 66) == "勉强稳住")
+    check("grade steady shortboard", sim.grade(256, 60, 10, 100, 86) == "根基不稳")
+    check("grade steady minus 1", sim.grade(255, 60, 60, 70, 65) == "根基不稳")
+    check("grade low", sim.grade(230, 40, 50, 80, 60) == "根基不稳")
+
+    # 回合变化 v2.10：锁定窗口 / 新行动 / 削弱 / 改名
+    check("patrol locked T49-51",
+          not sim.action_unlocked("patrol", 49)
+          and not sim.action_unlocked("patrol", 51)
+          and sim.action_unlocked("patrol", 48)
+          and sim.action_unlocked("patrol", 52))
+    check("coast_guard only T49-51",
+          sim.action_unlocked("coast_guard", 49)
+          and sim.action_unlocked("coast_guard", 51)
+          and not sim.action_unlocked("coast_guard", 48)
+          and not sim.action_unlocked("coast_guard", 52))
+    check("drill weak T51-63",
+          sim.effective_fx("drill", 55)[2] == 3
+          and sim.effective_fx("drill", 40)[2] == 4)
+    check("ottoman weak T32-50",
+          sim.effective_fx("ottoman", 40)[2] == 1
+          and sim.effective_fx("ottoman", 20)[2] == 2)
+    check("privateer_tax flagship half",
+          sim.effective_fx("privateer_tax", 10, True)[0] == 3
+          and sim.effective_fx("privateer_tax", 10, False)[0] == 6)
+    check("rename drill", sim.action_display_name("drill", 55) == "炮火后的操练"
+          and sim.action_display_name("drill", 40) == "操练禁卫军与炮手")
+    check("rename ottoman",
+          sim.action_display_name("ottoman", 40) == "迟来的宗主援军"
+          and sim.action_display_name("ottoman", 20) == "向奥斯曼宗主求援")
+    # 锁定的行动打不出去；新行动在窗口内能打
+    g = fresh(20)
+    g.turn = 50
+    try:
+        g.play_turn({"internal": "tax", "military": "patrol", "diplo": "contact"})
+        check("locked patrol raises", False)
+    except ValueError:
+        check("locked patrol raises", True)
+    g = fresh(21)
+    g.turn = 50
+    g.play_turn({"internal": "tax", "military": "coast_guard", "diplo": "contact"})
+    check("coast_guard playable T50",
+          g.alive and g.turn == 51 and g.action_counts["coast_guard"] == 1)
 
     # 整局冒烟
     ok = True
