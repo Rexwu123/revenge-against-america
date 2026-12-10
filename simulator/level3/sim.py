@@ -34,6 +34,53 @@ YORK_START = 2
 YORK_MAX = 5
 LAKE_MAX = 3
 
+# ---------------------------------------------------------------- 回合窗口
+# 行动随回合变化（复制第 1 关 v2.8）：分章 + 解锁/上锁 + 效果窗口 + 改名。
+# 第 1 章 T1-11 冻结；尾声 T93-96 不动；卡牌前置行动永不上锁。
+CHAPTERS = (
+    (1, 11, "宣战与底特律"),
+    (12, 31, "昆斯顿与冬季"),
+    (32, 43, "约克与伊利湖"),
+    (44, 61, "泰晤士河与严冬"),
+    (62, 79, "奇珀瓦与伦迪巷"),
+    (80, 92, "华盛顿消息与根特"),
+)
+
+
+def chapter_name(turn):
+    for start, end, name in CHAPTERS:
+        if start <= turn <= end:
+            return name
+    return ""
+
+
+# 新行动：冬营劫粮（军事，只在上锁期 T50-53 出现，见下）
+WINTER_RAID_START = 50
+WINTER_RAID_END = 53
+# 袭扰上锁窗口：T50-53，1813-14 年严冬，补给车队停运，无物可袭。
+# 冬营劫粮只留锁期：T44-61 常驻时，噪音会让打法在锁外误选它
+# （军事 −1），合理存活 32.2%；只留锁期，存活 35.3%，且不拿牌回 0。
+RAID_LOCK_START = 50
+RAID_LOCK_END = 53
+# 效果削弱窗口（每行动每窗口只改一个数字）
+# 注意：第 3 关死因以民心崩盘为主（约 70%），民心 −1 的削弱极贵
+# （探针：赈济民心 +7->+6 在 T44-61 要 8 个点、巡逻民心 +2->+1
+# 在 T62-79 要 5 个点、收窄到 T62-71 仍要 4 个点），所以三处削弱
+# 全放在不 binding 的军事/外交上。巡逻削弱已砍掉，不留死代码。
+LAKE_WEAK_START = 44    # 建造湖区舰队 军事 +5 -> +4（伊利湖失利后木材短缺）
+LAKE_WEAK_END = 61
+DRILL_WEAK_START = 80    # 操练正规军与民兵 军事 +4 -> +3（谈判期操练无心气）
+DRILL_WEAK_END = 92
+LONDON_WEAK_START = 80   # 争取伦敦增援 外交 +3 -> +2（伦敦注意力在欧洲）
+LONDON_WEAK_END = 92
+
+RATING_SOLID = 339
+RATING_STEADY = 279
+# 评级线（v2.10）：束搜索最优 399（零模式，宽 5,000/10,000 均 399，
+# 基线束亦 399；A1 束对束通过）下取整：⌊399×85%⌋=339、⌊399×70%⌋=279。
+# 旧线 284/234 是低噪声最优 334 的四舍五入口径，低估了天花板；
+# 339/279 是纠正低估，不是加难度。
+
 # ---------------------------------------------------------------- 行动表
 # fx 顺序：money, people, army, diplo
 ACTIONS = {
@@ -50,6 +97,11 @@ ACTIONS = {
         {"id": "patrol",      "name": "边境巡逻",         "fx": (-3, 2, 3, 0)},
         {"id": "raid_supply",  "name": "袭扰美军补给线",   "fx": (3, -1, 2, -2)},
         {"id": "lake_fleet",   "name": "建造湖区舰队",     "fx": (-7, 0, 5, 1)},
+        # 冬营劫粮（v2.10 新增，只在上锁期 T50-53）：1813-14 年冬营
+        # 期间小股部队劫粮，缴获有限；严格弱于袭扰美军补给线
+        # （军事 +1 < +2，金钱/民心/外交相同），只在袭扰上锁的
+        # 严冬窗口里才有“唯一来钱的军事行动”的价值。
+        {"id": "winter_raid",  "name": "冬营劫粮",         "fx": (3, -1, 1, -2)},
     ],
     "diplo": [
         {"id": "london",     "name": "争取伦敦增援",   "fx": (-2, 0, 1, 3)},
@@ -61,6 +113,53 @@ ACTIONS = {
 }
 ACTION_BY_ID = {a["id"]: a for cat in ACTIONS.values() for a in cat}
 ACTION_CATEGORY = {a["id"]: cat for cat, acts in ACTIONS.items() for a in acts}
+
+# ---------------------------------------------------------------- 回合变化
+# 三个函数与第 1/2 关同款：action_unlocked（解锁/上锁）、
+# action_display_name（改名）、effective_fx（窗口内效果替换，返回
+# 基础 fx 的副本再改一个数字）。
+
+
+def action_unlocked(action_id, turn):
+    """本回合该行动是否可选。
+    - 冬营劫粮只在 T50-53（与袭扰上锁同一窗口）出现；
+    - 袭扰美军补给线在 T50-53 上锁（1813-14 年严冬，补给车队停运，
+      无物可袭；不锁任何牌前置行动，军事列仍剩 5 个可选）；
+    - 其余行动全程可选（加固约克防线永不上锁，T32 前防御必须可达）。
+    """
+    if action_id == "winter_raid":
+        return WINTER_RAID_START <= turn <= WINTER_RAID_END
+    if action_id == "raid_supply" and RAID_LOCK_START <= turn <= RAID_LOCK_END:
+        return False
+    return True
+
+
+def action_display_name(action_id, turn):
+    """本回合该行动的显示名。改名跟着数值走，窗口外恢复原名。"""
+    if action_id == "lake_fleet" and LAKE_WEAK_START <= turn <= LAKE_WEAK_END:
+        return "修补湖区残舰"
+    if action_id == "drill" and DRILL_WEAK_START <= turn <= DRILL_WEAK_END:
+        return "谈判桌边的操练"
+    if action_id == "london" and LONDON_WEAK_START <= turn <= LONDON_WEAK_END:
+        return "伦敦增援渐少"
+    return ACTION_BY_ID[action_id]["name"]
+
+
+def effective_fx(action_id, turn):
+    """本回合该行动的实际 fx（元组）。
+    毛皮贸易保留冬季 +2 的旧规则；每条回合变化只改一个数字，
+    窗口外恢复基础值。
+    """
+    fx = list(ACTION_BY_ID[action_id]["fx"])
+    if action_id == "fur_trade" and is_winter(turn):
+        fx[0] = 2
+    if action_id == "lake_fleet" and LAKE_WEAK_START <= turn <= LAKE_WEAK_END:
+        fx[2] = 4  # +5 -> +4（伊利湖失利后木材短缺，造船慢了）
+    if action_id == "drill" and DRILL_WEAK_START <= turn <= DRILL_WEAK_END:
+        fx[2] = 3  # +4 -> +3（根特谈判期，操练无心气）
+    if action_id == "london" and LONDON_WEAK_START <= turn <= LONDON_WEAK_END:
+        fx[3] = 2  # +3 -> +2（伦敦注意力在欧洲，增援的外交红利递减）
+    return tuple(fx)
 
 # 随机冲击（每回合掷一次）：(概率上限, id, fx)
 SHOCKS = [
@@ -376,12 +475,11 @@ class Game:
             aid = picks[cat]
             if ACTION_CATEGORY.get(aid) != cat:
                 raise ValueError(f"turn {self.turn}: {aid} is not a {cat} action")
+            if not action_unlocked(aid, self.turn):
+                raise ValueError(f"turn {self.turn}: {aid} is locked")
             self.action_counts[aid] += 1
-            fx = list(ACTION_BY_ID[aid]["fx"])
-            # 毛皮贸易冬季收益减半
-            if aid == "fur_trade" and is_winter(self.turn):
-                fx[0] = 2
-            self.apply(tuple(fx))
+            fx = effective_fx(aid, self.turn)
+            self.apply(fx)
             if aid == "mobilize_upper":
                 self.mobilized_upper = True
             elif aid == "mobilize_lower":
@@ -457,10 +555,12 @@ class Game:
         return (grade, score)
 
 
-def grade(total, money, people, army, diplo, lines=(284, 234)):
-    """评级线按系列方法定：低噪声近最优最高合计 334 的 85%/70%
-    = 284/234（Kurt 已定，2026-12-08）。短板只降一档。"""
-    hi, lo = lines
+def grade(total, money, people, army, diplo, lines=None):
+    """评级线按系列方法定：束搜索最优 399（零模式）的 85%/70%
+    下取整 = 339/279（v2.10，补丁 1；旧线 284/234 是低噪声 334 的
+    四舍五入口径，已废弃）。短板只降一档。
+    lines 为空时用 RATING_SOLID / RATING_STEADY 常数。"""
+    hi, lo = lines if lines is not None else (RATING_SOLID, RATING_STEADY)
     if total >= hi:
         g = 2
     elif total >= lo:
@@ -505,9 +605,9 @@ def choose_actions(game, persona, rng):
     for cat, acts in ACTIONS.items():
         best, best_score = None, None
         for a in acts:
-            fx = list(a["fx"])
-            if a["id"] == "fur_trade" and is_winter(game.turn):
-                fx[0] = 2
+            if not action_unlocked(a["id"], game.turn):
+                continue
+            fx = list(effective_fx(a["id"], game.turn))
             score = sum(weights[i] * fx[i] for i in range(4))
             # 战略加成：牌链、约克、湖区
             if cfg["cards"] and game.turn <= 8:
@@ -548,8 +648,10 @@ def run_game(strategy, seed):
     game = Game(rng)
     while game.alive and game.turn <= NUM_TURNS:
         if strategy == "random":
-            picks = {cat: rng.choice(acts)["id"]
-                     for cat, acts in ACTIONS.items()}
+            picks = {cat: rng.choice(
+                [a for a in acts if action_unlocked(a["id"], game.turn)]
+                or acts)["id"]
+                for cat, acts in ACTIONS.items()}
             for card in ("militia", "alliance", "bluff"):
                 if game.card_ready(card) and rng.random() < 0.5:
                     game.play_card(card)

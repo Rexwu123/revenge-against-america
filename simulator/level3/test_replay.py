@@ -109,11 +109,62 @@ def main():
     check("epilogue consolidate",
           g.epilogue("consolidate") == ("全身而退", 0))
 
-    # 评级线 284/234（最优 334 的 85%/70%，Kurt 已定），短板只降一档
-    check("grade hi", sim.grade(284, 50, 50, 90, 94) == "根基已固")
-    check("grade mid", sim.grade(234, 50, 50, 90, 44) == "勉强稳住")
-    check("grade low", sim.grade(233, 50, 50, 90, 43) == "根基不稳")
-    check("grade shortboard", sim.grade(300, 0, 60, 100, 100) == "勉强稳住")
+    # 评级线 339/279（束最优 399 的 85%/70% 下取整，v2.10），短板只降一档
+    check("grade hi", sim.grade(339, 85, 85, 85, 84) == "根基已固")
+    check("grade hi-1", sim.grade(338, 85, 85, 84, 84) == "勉强稳住")
+    check("grade mid", sim.grade(279, 70, 70, 70, 69) == "勉强稳住")
+    check("grade low", sim.grade(278, 70, 70, 69, 69) == "根基不稳")
+    check("grade shortboard", sim.grade(339, 0, 100, 100, 100) == "勉强稳住")
+    check("grade shortboard low", sim.grade(279, 0, 100, 100, 100) == "根基不稳")
+
+    # 行动随回合变化（v2.10）：分章、新行动、上锁、三处削弱、三处改名
+    check("chapter 1 frozen", sim.chapter_name(1) == "宣战与底特律"
+          and sim.chapter_name(11) == "宣战与底特律")
+    check("chapter 4", sim.chapter_name(44) == "泰晤士河与严冬"
+          and sim.chapter_name(61) == "泰晤士河与严冬")
+    check("chapter 6", sim.chapter_name(80) == "华盛顿消息与根特"
+          and sim.chapter_name(92) == "华盛顿消息与根特")
+    check("winter_raid window in", sim.action_unlocked("winter_raid", 50)
+          and sim.action_unlocked("winter_raid", 53))
+    check("winter_raid window out", not sim.action_unlocked("winter_raid", 49)
+          and not sim.action_unlocked("winter_raid", 54))
+    check("winter_raid weaker than raid",
+          sim.effective_fx("winter_raid", 50) == (3, -1, 1, -2)
+          and sim.effective_fx("raid_supply", 49) == (3, -1, 2, -2))
+    check("raid lock in", not sim.action_unlocked("raid_supply", 50)
+          and not sim.action_unlocked("raid_supply", 53))
+    check("raid lock out", sim.action_unlocked("raid_supply", 49)
+          and sim.action_unlocked("raid_supply", 54))
+    g = sim.Game(StubRng())
+    g.turn = 50
+    try:
+        g.play_turn({"internal": "tax", "military": "raid_supply",
+                     "diplo": "london"})
+        check("locked action raises", False)
+    except ValueError:
+        check("locked action raises", True)
+    check("lake weak in", sim.effective_fx("lake_fleet", 44)[2] == 4
+          and sim.effective_fx("lake_fleet", 61)[2] == 4)
+    check("lake weak out", sim.effective_fx("lake_fleet", 43)[2] == 5
+          and sim.effective_fx("lake_fleet", 62)[2] == 5)
+    check("lake rename", sim.action_display_name("lake_fleet", 44) == "修补湖区残舰"
+          and sim.action_display_name("lake_fleet", 62) == "建造湖区舰队")
+    check("drill weak in", sim.effective_fx("drill", 80)[2] == 3
+          and sim.effective_fx("drill", 92)[2] == 3)
+    check("drill weak out", sim.effective_fx("drill", 79)[2] == 4)
+    check("drill rename", sim.action_display_name("drill", 80) == "谈判桌边的操练"
+          and sim.action_display_name("drill", 79) == "操练正规军与民兵")
+    check("london weak in", sim.effective_fx("london", 80)[3] == 2
+          and sim.effective_fx("london", 92)[3] == 2)
+    check("london weak out", sim.effective_fx("london", 79)[3] == 3)
+    check("london rename", sim.action_display_name("london", 80) == "伦敦增援渐少"
+          and sim.action_display_name("london", 79) == "争取伦敦增援")
+    # 冻结章 T1-11 不设新解锁/上锁；加固约克永不上锁
+    check("ch1 no lock", all(sim.action_unlocked(a, t)
+          for a in ("raid_supply", "fortify_york", "patrol")
+          for t in (1, 6, 11)))
+    check("fortify never locked", all(sim.action_unlocked("fortify_york", t)
+          for t in (1, 32, 50, 92)))
 
     # 整局冒烟：合理打法与随机打法都不崩
     for strategy in sim.REASONABLE + ["no_cards", "random"]:

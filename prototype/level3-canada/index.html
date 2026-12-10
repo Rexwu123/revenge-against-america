@@ -93,6 +93,7 @@ military: [
 {id:"fortify_york", name:"加固约克防线", fx:[-6,1,2,0], note:"约克防御 +1（上限 5）"},
 {id:"patrol", name:"边境巡逻", fx:[-3,2,3,0]},
 {id:"raid_supply", name:"袭扰美军补给线", fx:[3,-1,2,-2], note:"25% 被伏击军事 −5"},
+{id:"winter_raid", name:"冬营劫粮", fx:[3,-1,1,-2], note:"T50-53 冬营劫粮，严格弱于袭扰补给线"},
 {id:"lake_fleet", name:"建造湖区舰队", fx:[-7,0,5,1], note:"湖区控制 +1（上限 3）"}
 ],
 diplo: [
@@ -103,6 +104,24 @@ diplo: [
 {id:"gifts", name:"土著礼物与给养", fx:[-5,1,3,1]}
 ]
 };
+/* ===== 行动随回合变化（v2.10，复制第 1 关 v2.8；与 sim.py 同一套数值） ===== */
+var CHAPTERS = [
+[1, 11, "宣战与底特律"], [12, 31, "昆斯顿与冬季"], [32, 43, "约克与伊利湖"],
+[44, 61, "泰晤士河与严冬"], [62, 79, "奇珀瓦与伦迪巷"], [80, 92, "华盛顿消息与根特"]
+];
+var WINTER_RAID_START = 50, WINTER_RAID_END = 53;   /* 冬营劫粮只在上锁期出现 */
+var RAID_LOCK_START = 50, RAID_LOCK_END = 53;       /* 袭扰上锁：1813-14 年严冬，补给车队停运 */
+var LAKE_WEAK_START = 44, LAKE_WEAK_END = 61;       /* 建造湖区舰队 军事 +5 -> +4 */
+var DRILL_WEAK_START = 80, DRILL_WEAK_END = 92;     /* 操练 军事 +4 -> +3 */
+var LONDON_WEAK_START = 80, LONDON_WEAK_END = 92;   /* 伦敦增援 外交 +3 -> +2 */
+/* 评级线（v2.10）：束搜索最优 399 下取整 339/279，与 sim.py 相同。 */
+var RATING_SOLID = 339, RATING_STEADY = 279;
+function chapterName(turn) {
+for (var i = 0; i < CHAPTERS.length; i++) {
+if (turn >= CHAPTERS[i][0] && turn <= CHAPTERS[i][1]) return CHAPTERS[i][2];
+}
+return "";
+}
 var CAT_NAMES = {internal:"内政", military:"军事", diplo:"外交"};
 var RES_NAMES = ["金钱","民心","军事","外交"];
 var SHOCKS = [
@@ -139,6 +158,28 @@ for (var i = 0; i < 4; i++) {
 if (fx[i]!== 0) parts.push(RES_NAMES[i] + (fx[i] > 0? " +": " ") + fx[i]);
 }
 return parts.join(" · ") || "无变化";
+}
+
+/* 三个函数与 sim.py 同款：actionUnlocked / actionDisplayName / effectiveFx。 */
+function actionUnlocked(actionId, turn) {
+if (actionId === "winter_raid") return turn >= WINTER_RAID_START && turn <= WINTER_RAID_END;
+if (actionId === "raid_supply" && turn >= RAID_LOCK_START && turn <= RAID_LOCK_END) return false;
+return true;
+}
+function actionDisplayName(actionId, turn) {
+var a = actionById(actionId);
+if (actionId === "lake_fleet" && turn >= LAKE_WEAK_START && turn <= LAKE_WEAK_END) return "修补湖区残舰";
+if (actionId === "drill" && turn >= DRILL_WEAK_START && turn <= DRILL_WEAK_END) return "谈判桌边的操练";
+if (actionId === "london" && turn >= LONDON_WEAK_START && turn <= LONDON_WEAK_END) return "伦敦增援渐少";
+return a.name;
+}
+function effectiveFx(actionId, turn) {
+var fx = actionById(actionId).fx.slice();
+if (actionId === "fur_trade" && isWinter(turn)) fx[0] = 2;
+if (actionId === "lake_fleet" && turn >= LAKE_WEAK_START && turn <= LAKE_WEAK_END) fx[2] = 4;
+if (actionId === "drill" && turn >= DRILL_WEAK_START && turn <= DRILL_WEAK_END) fx[2] = 3;
+if (actionId === "london" && turn >= LONDON_WEAK_START && turn <= LONDON_WEAK_END) fx[3] = 2;
+return fx;
 }
 
 function freshState() {
@@ -340,8 +381,8 @@ function endTurn(s, picks, refuseAnnex, rng) {
 rng = rng || Math.random;
 ["internal","military","diplo"].forEach(function (cat) {
 var a = actionById(picks[cat]);
-var fx = a.fx.slice();
-if (a.id === "fur_trade" && isWinter(s.turn)) fx[0] = 2;
+if (!actionUnlocked(a.id, s.turn)) throw new Error("locked action " + a.id + " at turn " + s.turn);
+var fx = effectiveFx(a.id, s.turn);
 applyFx(s, fx);
 if (a.id === "mobilize_upper") s.mobilizedUpper = true;
 else if (a.id === "mobilize_lower") s.mobilizedLower = true;
@@ -385,7 +426,7 @@ if (s.turn > NUM_TURNS) s.phase = "epilogue";
 function totalScore(s) { return s.money + s.people + s.army + s.diplo;}
 function gradeOf(s) {
 var total = totalScore(s), g;
-if (total >= 284) g = 2; else if (total >= 234) g = 1; else g = 0;
+if (total >= RATING_SOLID) g = 2; else if (total >= RATING_STEADY) g = 1; else g = 0;
 if (s.money < 1 || s.people < 20 || s.army < 20 || s.diplo < 20) {
 g = Math.max(0, g - 1);
 }
@@ -463,6 +504,7 @@ if (s.phase === "main" && s.alive) {
 html += '<div class="meta">第 <b>' + s.turn + " / " + NUM_TURNS
 + "</b> 回合 · " + fmtDate(turnDate(s.turn))
 + (isWinter(s.turn)? " · 冬季": "")
++ " · " + chapterName(s.turn)
 + " · 约克防御 " + s.york + "/5 · 湖区控制 " + s.lake + "/3"
 + " · 本回合消耗 " + fxText(upkeep(s.turn))
 + (s.pauseTurns > 0? "（美军攻势暂停，免消耗）": "")
@@ -483,13 +525,16 @@ html += cardHtml();
 html += '<div class="panel"><h2>' + CAT_NAMES[cat] + "行动（选 1）</h2>"
 + '<div class="actions">';
 ACTIONS[cat].forEach(function (a) {
-var fx = a.fx.slice();
-if (a.id === "fur_trade" && isWinter(s.turn)) fx[0] = 2;
+if (a.id === "winter_raid" && (s.turn < WINTER_RAID_START || s.turn > WINTER_RAID_END)) return;
+var fx = effectiveFx(a.id, s.turn);
+var unlocked = actionUnlocked(a.id, s.turn);
 html += '<button data-cat="' + cat + '" data-action="' + a.id + '"'
-+ (picks[cat] === a.id? ' class="selected"': "") + ">"
-+ esc(a.name)
++ (picks[cat] === a.id? ' class="selected"': "")
++ (unlocked? "": " disabled") + ">"
++ esc(actionDisplayName(a.id, s.turn))
 + '<span class="fx">' + fxText(fx)
-+ (a.note? "；" + esc(a.note): "") + "</span></button>";
++ (a.note? "；" + esc(a.note): "")
++ (unlocked? "": "；本回合锁定（严冬，补给车队停运）") + "</span></button>";
 });
 html += "</div></div>";
 });
@@ -513,7 +558,7 @@ html += '<div class="panel end"><h2>战败：第 ' + s.deathTurn + " 回合</h2>
 } else if (s.phase === "epilogue") {
 html += '<div class="meta">主线通关：活到根特条约，约克没被烧。合计 '
 + totalScore(s) + " 分，评级"
-+ "（评级线 284 / 234，短板只降一档）</div>";
++ "（评级线 " + RATING_SOLID + " / " + RATING_STEADY + "，短板只降一档）</div>";
 if (s.epilogueStep === 0) {
 html += '<div class="panel"><h2>复仇尾声 T93：火烧华盛顿</h2>'
 + "<p>这是通关后的复仇尾声（T93–T96，在根特条约之后），"
@@ -611,7 +656,10 @@ if (typeof module!== "undefined" && module.exports) {
 module.exports = {
 freshState: freshState, endTurn: endTurn, playCard: playCard,
 cardReady: cardReady, epilogueResult: epilogueResult,
-gradeOf: gradeOf, turnDate: turnDate, ACTIONS: ACTIONS
+gradeOf: gradeOf, turnDate: turnDate, ACTIONS: ACTIONS,
+CHAPTERS: CHAPTERS, chapterName: chapterName,
+actionUnlocked: actionUnlocked, actionDisplayName: actionDisplayName,
+effectiveFx: effectiveFx, RATING_SOLID: RATING_SOLID, RATING_STEADY: RATING_STEADY
 };
 }
 </script>
