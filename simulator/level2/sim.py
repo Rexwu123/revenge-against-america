@@ -106,6 +106,19 @@ trade (T1-24: 7, T25-48: 4, T49+: 2).
 #     people instead, with early income (fur 7, raid +2, levy +5)
 #     fully intact.
 
+# v2.10 turn-varying actions (2026-12-09 pilot, replication of level 1
+# v2.8): 5 chapters (T1-4 frozen); one new action (ambush, T26-37,
+# strictly weaker than raid) + one lock window (raid T30-33); three
+# one-number weakenings (patrol people +2->+1 from T38, drill army
+# +5->+4 and relief people +6->+5 from T58) with matching renames.
+# No decay rule (defense only matters at T4). Cards, opening, fur,
+# base costs and the rescue are untouched. Only one new action: a
+# second usable one cannot be built without a second lock window or
+# changing the capped-stat fallback rule (see balance report).
+# Implementation: window constants + action_unlocked /
+# action_display_name / effective_fx above; beam.py legality mirrors
+# action_unlocked; the prototype engine mirrors all three functions.
+
 Standard library only. Strategies are plain modules exposing
 choose(state), exactly as in level 1.
 """
@@ -131,6 +144,8 @@ ACTIONS = {
         {"id": "stock", "name": "屯粮备战", "fx": {"money": -4, "army": 2, "people": 2}},
     ],
     "military": [
+        {"id": "ambush", "name": "截击赫尔辎重",
+         "fx": {"money": 1, "army": 1, "people": -1}},
         {"id": "drill", "name": "操练战士", "fx": {"money": -5, "army": 5}},
         {"id": "recruit", "name": "招募战士", "fx": {"money": -6, "army": 6, "people": -2}},
         {"id": "patrol", "name": "巡逻村寨", "fx": {"money": -4, "army": 3, "people": 2}},
@@ -275,6 +290,74 @@ EPILOGUE_KEEP_DIPLO = 50
 EPILOGUE_BATCH_BONUS = 5
 EPILOGUE_ARMY_BANDS = ((80, 3), (60, 2), (40, 1))  # army >= X -> batches
 
+# ---------------------------------------------------------------------------
+# Turn-varying actions (replication of level 1 v2.8, 2026-12-09 pilot).
+# Only this layer changes; opening, fur, base costs, cards and the
+# rescue are untouched. Chapter 1 (T1-4) is frozen; the epilogue is
+# untouched; no decay rule (defense only matters at T4, which is
+# frozen -- a decay rule after T4 would punish a stat with no later
+# use, so per the standard it is not added).
+#
+# Chapters (historical anchors):
+#   1  T1-4   先知镇与提佩卡诺 (FROZEN)
+#   2  T5-25  招募盟友与美国收买 (T12 bribe inside)
+#   3  T26-37 宣战、入侵与底特律 (T26 war, T28 Hull, T32 Detroit-eve)
+#   4  T38-57 昆斯顿与约克被烧 (T38 Queenston, T57 York)
+#   5  T58-73 梅格斯堡、伊利湖与泰晤士河 (T58 Meigs, T71 Erie, T73 Thames)
+#
+# Layer 1 -- one new action + one lock window (only one new action:
+# a second usable one cannot be built without a second lock window
+# or changing the capped-stat fallback rule -- diplo/internal
+# substitutes are dominated by prophet/fur/levy on every state of
+# the optimal route, so they would sit at 0 uses; see the balance
+# report for the full reasoning):
+#   - "ambush" (截击赫尔辎重, military, T26-37): fx +1/+1/-1,
+#     strictly weaker than raid (+2/+2/-1). 1812-08-05 Brownstown and
+#     1812-08-09 Maguaga: Tecumseh twice ambushed Hull's supply
+#     columns, but the haul was small -- never as good as raiding
+#     the supply line proper. Prepended to the military list so it
+#     is the fallback while raid is locked.
+#   - raid locked T30-33 (4 turns): Hull bottled himself up in
+#     Detroit and the Americans stopped sending supply columns out,
+#     so there was nothing to raid. Raid is not a card prerequisite.
+# Layer 2 -- one number each, windows >= 10 turns, non-economic first:
+#   - patrol people +2 -> +1, T38-57: after Queenston the Americans
+#     pushed deep inland, patrols dared not range out and one patrol
+#     no longer reassured the villages.
+#   - drill army +5 -> +4, T58-73: after Lake Erie was lost and the
+#     British talked of retreat, raw recruits had no heart for drill.
+#   - relief people +6 -> +5, T58-73: York burned and the supply
+#     line stretched, the same money bought fewer mouths fed.
+# Layer 3 -- renames follow the number changes, restored outside:
+#   patrol -> 村口巡逻 (T38-57); drill -> 败退中的操练 (T58-73);
+#   relief -> 粮见底的赈济 (T58-73).
+# ---------------------------------------------------------------------------
+CHAPTERS = (
+    (1, 4, "先知镇与提佩卡诺"),
+    (5, 25, "招募盟友与美国收买"),
+    (26, 37, "宣战、入侵与底特律"),
+    (38, 57, "昆斯顿与约克被烧"),
+    (58, 73, "梅格斯堡、伊利湖与泰晤士河"),
+)
+AMBUSH_START = 26
+AMBUSH_END = 37
+RAID_LOCK_START = 30
+RAID_LOCK_END = 33
+PATROL_WEAK_START = 38
+PATROL_WEAK_END = 57
+DRILL_WEAK_START = 58
+DRILL_WEAK_END = 73
+RELIEF_WEAK_START = 58
+RELIEF_WEAK_END = 73
+
+
+def chapter_name(turn):
+    """Chapter name for a turn (T1-73)."""
+    for start, end, name in CHAPTERS:
+        if start <= turn <= end:
+            return name
+    return ""
+
 _START_DATE = datetime.date(1811, 10, 8)
 
 
@@ -323,13 +406,13 @@ RATING_TIERS = ["根基不稳", "勉强稳住", "根基已固"]
 
 # Rating lines, set by the beam search (best no-shortfall total x 85%/70%,
 # the same method level 1 used for its 208/172 and 339/279 lines).
-# v2.9 beam (width 5000/10000): best no-shortfall total 359 (w10k;
-# w5k 358, a 1-point beam-width gap), ending 64/98/97/100 with all
-# three cards (alliance T13, muskets T14, prohibition T46), so
-# solid = 305, steady = 251. v2.5 was 337/278 off a 397 beam.
+# v2.10 beam (width 5000/10000): best no-shortfall total 358 (w10k;
+# w5k 355), ending 62/99/97/100 with all three cards (alliance T13,
+# muskets T14, prohibition T45), so solid = floor(358 x 85%) = 304,
+# steady = floor(358 x 70%) = 250. v2.9 was 305/251 off a 359 beam.
 # test_replay asserts these values.
-RATING_SOLID = 305
-RATING_STEADY = 251
+RATING_SOLID = 304
+RATING_STEADY = 250
 
 
 def fur_yield(turn):
@@ -348,7 +431,12 @@ for _cat_actions in ACTIONS.values():
 
 
 def effective_fx(action_id, turn):
-    """Return a fresh copy of the action's fx for this turn (fur substituted)."""
+    """Return a fresh copy of the action's fx for this turn.
+
+    Fur is substituted by segment (7/4/2). Turn-varying windows
+    (replication of level 1 v2.8) change exactly one number each;
+    outside the window the base fx applies.
+    """
     base = _FX_BY_ID.get(action_id)
     if base is None:
         raise ValueError("unknown action id: %r" % (action_id,))
@@ -356,7 +444,14 @@ def effective_fx(action_id, turn):
         fx = dict(base)
         fx["money"] = fur_yield(turn)
         return fx
-    return dict(base)
+    fx = dict(base)
+    if action_id == "patrol" and PATROL_WEAK_START <= turn <= PATROL_WEAK_END:
+        fx["people"] = 1  # +2 -> +1 from T38 (Americans inland)
+    if action_id == "drill" and DRILL_WEAK_START <= turn <= DRILL_WEAK_END:
+        fx["army"] = 4  # +5 -> +4 from T58 (retreat, no heart for drill)
+    if action_id == "relief" and RELIEF_WEAK_START <= turn <= RELIEF_WEAK_END:
+        fx["people"] = 5  # +6 -> +5 from T58 (grain running out)
+    return fx
 
 
 def _by_id(category):
@@ -390,10 +485,32 @@ def capped_keys(fx, stats):
     return keys
 
 
+def action_display_name(action_id, turn):
+    """Display name for an action on a turn (renames follow number
+    changes; the id never changes)."""
+    if action_id == "patrol" and PATROL_WEAK_START <= turn <= PATROL_WEAK_END:
+        return "村口巡逻"
+    if action_id == "drill" and DRILL_WEAK_START <= turn <= DRILL_WEAK_END:
+        return "败退中的操练"
+    if action_id == "relief" and RELIEF_WEAK_START <= turn <= RELIEF_WEAK_END:
+        return "粮见底的赈济"
+    for cat_actions in ACTIONS.values():
+        for a in cat_actions:
+            if a["id"] == action_id:
+                return a["name"]
+    raise ValueError("unknown action id: %r" % (action_id,))
+
+
 def action_unlocked(action_id, turn, prohibition):
     """Turn/flag-gated actions: the manual ban is locked once the
-    prohibition card is active (it would be redundant)."""
+    prohibition card is active (it would be redundant); the ambush
+    is only available in chapter 3 (T26-37); raid is locked T30-33
+    (Hull bottled up in Detroit, no supply columns to raid)."""
     if action_id == "ban" and prohibition:
+        return False
+    if action_id == "ambush" and not (AMBUSH_START <= turn <= AMBUSH_END):
+        return False
+    if action_id == "raid" and RAID_LOCK_START <= turn <= RAID_LOCK_END:
         return False
     return True
 
@@ -413,7 +530,9 @@ def compute_category_state(category, stats, turn, prohibition=False):
         fx = effective_fx(action["id"], turn)
         keys = capped_keys(fx, stats)
         blocked = bool(keys)
-        actions.append({"id": action["id"], "fx": fx, "blocked": blocked, "fallback": False})
+        actions.append({"id": action["id"],
+                        "name": action_display_name(action["id"], turn),
+                        "fx": fx, "blocked": blocked, "fallback": False})
         keys_list.append(keys)
         if blocked:
             blocked_any = True

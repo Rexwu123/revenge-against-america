@@ -401,8 +401,8 @@ def test_epilogue():
 
 
 def test_grade():
-    check("rating lines set", sim.RATING_SOLID == 305
-          and sim.RATING_STEADY == 251,
+    check("rating lines set", sim.RATING_SOLID == 304
+          and sim.RATING_STEADY == 250,
           "solid=%d steady=%d" % (sim.RATING_SOLID, sim.RATING_STEADY))
     check("grade solid", sim.grade(100, 100, 97, 100)["rating"] == "根基已固")
     check("grade solid line", sim.grade(84, 84, 84, 85)["rating"] == "根基已固")
@@ -411,7 +411,7 @@ def test_grade():
     check("grade money shortfall downgrades",
           sim.grade(0, 100, 100, 100)["rating"] == "根基不稳")
     check("grade people shortfall downgrades",
-          # v2.9 lines (305/251): total 259 lands on 勉强稳住, and the
+          # v2.10 lines (304/250): total 259 lands on 勉强稳住, and the
           # people shortfall (19 < 20) downgrades one tier to 根基不稳.
           # (v2.5's (100, 19, 100, 100) totalled 319, which was below
           # the old solid line 337; under the new lines 319 is solid,
@@ -423,16 +423,19 @@ def test_grade():
 
 def test_anchors():
     # Detroit-eve T32: army >= 45 holds (+3 people, +1 army); else pressed.
-    for army, want in ((44, "detroit_eve_held"), (43, "detroit_eve_pressed")):
+    # The manual turn uses the ambush (raid is locked T30-33): ambush
+    # nets army +1-1 = 0 after whiskey, so 45 holds and 44 is pressed.
+    for army, want in ((45, "detroit_eve_held"), (44, "detroit_eve_pressed")):
         g = sim.Game(rng=_NeverCollapseRng())
         _play_to(g, 32)
         _neutralize(g)
         g.money, g.people, g.army, g.diplo = 50, 60, army, 50
-        g.play_turn({"internal": "fur", "military": "raid", "diplo": "probe"})
+        g.play_turn({"internal": "fur", "military": "ambush", "diplo": "probe"})
         check("detroit-eve army=%d -> %s" % (army, want),
               g.history[-1]["card_event"] == want,
               g.history[-1]["card_event"])
-    # Meigs T58: army >= 50 holds; else pressed.
+    # Meigs T58: army >= 50 holds; else pressed. Raid is available
+    # here (the lock is T30-33 only); raid nets army +2-1 = +1.
     for army, want in ((49, "meigs_held"), (48, "meigs_pressed")):
         g = sim.Game(rng=_NeverCollapseRng())
         _play_to(g, 58)
@@ -484,6 +487,94 @@ def test_blocked_fallback_overflow():
     check("overflow converts to people +1",
           g.army == 100 and g.people == 50 - 3 - 2 + 1,
           "army=%d people=%d" % (g.army, g.people))
+
+
+def test_v210_turn_varying_actions():
+    # Chapters (frozen ch.1, 5 chapters, historical names).
+    check("chapter T1", sim.chapter_name(1) == "先知镇与提佩卡诺")
+    check("chapter T4", sim.chapter_name(4) == "先知镇与提佩卡诺")
+    check("chapter T5", sim.chapter_name(5) == "招募盟友与美国收买")
+    check("chapter T25", sim.chapter_name(25) == "招募盟友与美国收买")
+    check("chapter T26", sim.chapter_name(26) == "宣战、入侵与底特律")
+    check("chapter T37", sim.chapter_name(37) == "宣战、入侵与底特律")
+    check("chapter T38", sim.chapter_name(38) == "昆斯顿与约克被烧")
+    check("chapter T57", sim.chapter_name(57) == "昆斯顿与约克被烧")
+    check("chapter T58", sim.chapter_name(58) == "梅格斯堡、伊利湖与泰晤士河")
+    check("chapter T73", sim.chapter_name(73) == "梅格斯堡、伊利湖与泰晤士河")
+    # Chapter 1 frozen: T1-4 base fx, raid available, ambush absent.
+    check("ch1 patrol fx", sim.effective_fx("patrol", 4)["people"] == 2)
+    check("ch1 raid unlocked", sim.action_unlocked("raid", 4, False))
+    check("ch1 ambush absent", not sim.action_unlocked("ambush", 4, False))
+    # Ambush gate: T26-37 only, fx +1/+1/-1 (strictly weaker than raid).
+    check("ambush T25 locked", not sim.action_unlocked("ambush", 25, False))
+    check("ambush T26 open", sim.action_unlocked("ambush", 26, False))
+    check("ambush T37 open", sim.action_unlocked("ambush", 37, False))
+    check("ambush T38 locked", not sim.action_unlocked("ambush", 38, False))
+    check("ambush fx", sim.effective_fx("ambush", 30)
+          == {"money": 1, "army": 1, "people": -1})
+    check("ambush weaker than raid",
+          sim.effective_fx("ambush", 30)["money"]
+          < sim.effective_fx("raid", 30)["money"]
+          and sim.effective_fx("ambush", 30)["army"]
+          < sim.effective_fx("raid", 30)["army"])
+    # Raid lock T30-33: absent inside, present at the boundaries.
+    check("raid T29 open", sim.action_unlocked("raid", 29, False))
+    check("raid T30 locked", not sim.action_unlocked("raid", 30, False))
+    check("raid T33 locked", not sim.action_unlocked("raid", 33, False))
+    check("raid T34 open", sim.action_unlocked("raid", 34, False))
+    # Lock window, live game at T30: raid gone, ambush first in line,
+    # military still has 5 actions (drill/recruit/patrol/fortify/ambush).
+    g = sim.Game(rng=_NeverCollapseRng())
+    _play_to(g, 30)
+    _neutralize(g)
+    g.money, g.people, g.army, g.diplo = 50, 60, 40, 50
+    mil_ids = [a["id"] for a in g.state_for_strategy()["actions"]["military"]]
+    check("T30 raid absent from list", "raid" not in mil_ids, "%r" % mil_ids)
+    check("T30 ambush present", "ambush" in mil_ids, "%r" % mil_ids)
+    check("T30 ambush first", mil_ids[0] == "ambush", "%r" % mil_ids)
+    check("T30 military has 5", len(mil_ids) == 5, "%r" % mil_ids)
+    # Play the ambush turn at T30 (fur +4, ambush +1/+1/-1, probe -2/+2/-2,
+    # whiskey -3/-1, base cycle +1 people): money 53, people 55, army 40.
+    g.play_turn({"internal": "fur", "military": "ambush", "diplo": "probe"})
+    check("ambush turn money", g.money == 53, "money=%d" % g.money)
+    check("ambush turn people", g.people == 55, "people=%d" % g.people)
+    check("ambush turn army", g.army == 40, "army=%d" % g.army)
+    # Patrol weakening T38-57 (narrowed from T38-73 by Kurt's call,
+    # 2026-12-09): people +2 -> +1; rename follows the number.
+    check("patrol T37 people 2", sim.effective_fx("patrol", 37)["people"] == 2)
+    check("patrol T38 people 1", sim.effective_fx("patrol", 38)["people"] == 1)
+    check("patrol T57 people 1", sim.effective_fx("patrol", 57)["people"] == 1)
+    check("patrol T58 people 2 (restored)", sim.effective_fx("patrol", 58)["people"] == 2)
+    check("patrol T37 name", sim.action_display_name("patrol", 37) == "巡逻村寨")
+    check("patrol T38 renamed", sim.action_display_name("patrol", 38) == "村口巡逻")
+    check("patrol T57 renamed", sim.action_display_name("patrol", 57) == "村口巡逻")
+    check("patrol T58 name restored", sim.action_display_name("patrol", 58) == "巡逻村寨")
+    # Drill weakening T58-73: army +5 -> +4.
+    check("drill T57 army 5", sim.effective_fx("drill", 57)["army"] == 5)
+    check("drill T58 army 4", sim.effective_fx("drill", 58)["army"] == 4)
+    check("drill T73 army 4", sim.effective_fx("drill", 73)["army"] == 4)
+    check("drill T57 name", sim.action_display_name("drill", 57) == "操练战士")
+    check("drill T58 renamed", sim.action_display_name("drill", 58) == "败退中的操练")
+    # Relief weakening T58-73: people +6 -> +5.
+    check("relief T57 people 6", sim.effective_fx("relief", 57)["people"] == 6)
+    check("relief T58 people 5", sim.effective_fx("relief", 58)["people"] == 5)
+    check("relief T73 people 5", sim.effective_fx("relief", 73)["people"] == 5)
+    check("relief T57 name", sim.action_display_name("relief", 57) == "分粮赈济")
+    check("relief T58 renamed", sim.action_display_name("relief", 58) == "粮见底的赈济")
+    # Renames restore outside the window; ids never change.
+    check("names restore T57",
+          sim.action_display_name("patrol", 37) == "巡逻村寨"
+          and sim.action_display_name("drill", 57) == "操练战士"
+          and sim.action_display_name("relief", 57) == "分粮赈济")
+    # No decay rule: defense is untouched by passing turns (only the
+    # T4 Tippecanoe event and fortify move it).
+    g = sim.Game(rng=_NeverCollapseRng())
+    _play_to(g, 58)
+    _neutralize(g)
+    g.money, g.people, g.army, g.diplo = 50, 60, 40, 50
+    g.defense = 3
+    g.play_turn({"internal": "fur", "military": "raid", "diplo": "probe"})
+    check("no decay T58", g.defense == 3, "defense=%d" % g.defense)
 
 
 def test_beam_replay(beam_path):
@@ -547,6 +638,7 @@ def main():
     test_anchors()
     test_probe_collapse()
     test_blocked_fallback_overflow()
+    test_v210_turn_varying_actions()
     if beam_path is not None:
         test_beam_replay(beam_path)
     print("passed %d, failed %d" % (len(PASSED), len(FAILED)))

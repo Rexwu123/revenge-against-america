@@ -43,6 +43,7 @@ Standard library only. Run: python3 beam.py [--width N] [--mode zero|expected]
 
 import argparse
 import json
+import math
 import os
 import random
 import sys
@@ -97,7 +98,10 @@ def _legality(category, turn, fa, fd, prohibition):
     """
     entries = []
     for action in ACTION_TABLES[turn][category]:
-        if action[0] == "ban" and prohibition:
+        # Turn/flag gates live in sim.action_unlocked (ban locked once
+        # the prohibition card is active; ambush T26-37 only; raid
+        # locked T30-33). Beam and sim must offer the same list.
+        if not sim.action_unlocked(action[0], turn, prohibition):
             continue
         _id, dm, dp, da, dd, ddef = action
         blocked = (da > 0 and fa) or (dd > 0 and fd)
@@ -224,7 +228,7 @@ def transition(state, turn, choice, probe_mode="zero"):
         people += 3
         money -= sim.PROHIBITION_MAINTENANCE
     elif not ban_this_turn:
-        people -= 2
+        people -= 3
         army -= 1
 
     # 3. fixed event.
@@ -601,7 +605,7 @@ def beam_search(width=5000, probe_mode="zero", objective="total", verbose=False)
                 pp += 3
                 mm -= sim.PROHIBITION_MAINTENANCE
             elif partial[3] != "ban":
-                pp -= 2
+                pp -= 3
                 aa -= 1
             # -- event (step 3). Bribe branches at T12; the variants are
             # built AFTER the event fx lands, so they carry it.
@@ -733,9 +737,9 @@ def beam_search(width=5000, probe_mode="zero", objective="total", verbose=False)
     grade = sim.grade(best_state[0], best_state[1], best_state[2], best_state[3])
     # The best final state with NO shortfall (money >= 1, the other
     # three >= 20) -- the base for the T73 rating lines, set by the same
-    # 85%/70% method as level 1's lines (round-half-even via Python
-    # round()). sim.grade() above still uses the placeholder lines
-    # until they are updated to these.
+    # 85%/70% method as level 1's lines (floor, per Patch 1 A3:
+    # floor(0.85 x total) / floor(0.70 x total)). sim.grade() uses
+    # these same lines (RATING_SOLID / RATING_STEADY in sim.py).
     no_shortfall = [s for s in beam
                     if s[0] >= 1 and s[1] >= 20 and s[2] >= 20 and s[3] >= 20]
     if no_shortfall:
@@ -743,8 +747,8 @@ def beam_search(width=5000, probe_mode="zero", objective="total", verbose=False)
                       key=lambda s: (_score_total(s), s[0], s[1], s[5]))
         ns_total = _score_total(best_ns)
         t73_lines = {"base_total": ns_total,
-                     "solid": round(0.85 * ns_total),
-                     "steady": round(0.70 * ns_total)}
+                     "solid": math.floor(0.85 * ns_total),
+                     "steady": math.floor(0.70 * ns_total)}
     else:
         best_ns = None
         ns_total = None

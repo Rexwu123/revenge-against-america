@@ -1,9 +1,15 @@
 /* Level 2 prototype engine (Tecumseh 1811-1813) for
    ~/workspace/ts-spaces/xiang-mei-guo-fu-chou-te-ku-mu-sai-yuan-xing/index.html
    Mirrors simulator/level2/sim.py exactly: same action fx, fur yield
-   (7/5/3), whiskey, anchors, cards, Thames gates, rating lines 337/278.
+   (7/4/2), whiskey, anchors, cards, Thames gates, rating lines 304/250.
+   v2.9: fur 7/4/2, whiskey people -3, prohibition maintenance -5/turn,
    NOTE: sim code is authoritative where the sim docstring disagrees
-   (fur 7/5/3 not 10/8/6; prohibition maintenance -3/turn not -2). */
+   (fur 7/4/2 not 10/8/6; prohibition maintenance -5/turn not -2).
+   v2.10 turn-varying actions (replication of level 1 v2.8): 5 chapters
+   (T1-4 frozen); one new action (ambush, T26-37, strictly weaker than
+   raid) + one lock window (raid T30-33); three one-number weakenings
+   (patrol people +2->+1 from T38, drill army +5->+4 and relief people
+   +6->+5 from T58) with matching renames. No decay rule. */
 (function () {
   "use strict";
 
@@ -24,13 +30,14 @@
 
   var ACTIONS = {
     internal: [
-      { id: "fur", name: "毛皮贸易", desc: "把毛皮卖给商人换钱换枪。战争越打，商路越断：T1—24 卖 7 金，T25—48 卖 5 金，T49 起只剩 3 金——按钮上的数字就是本回合的真实收益。", fx: { money: 7 } },
+      { id: "fur", name: "毛皮贸易", desc: "把毛皮卖给商人换钱换枪。战争越打，商路越断：T1—24 卖 7 金，T25—48 卖 4 金，T49 起只剩 2 金——按钮上的数字就是本回合的真实收益。", fx: { money: 7 } },
       { id: "ban", name: "禁酒", desc: "本回合禁酒：白人商人的威士忌进不了村子，民心 +3，军队也不掉了。代价是花 4 金维持，还占掉本回合的内政行动。禁酒令打出后，这项就锁了（用不着了）。", fx: { money: -4, people: 3 } },
       { id: "relief", name: "分粮赈济", desc: "开仓分粮，安抚各村老小。花钱买的是人心。", fx: { money: -5, people: 6 } },
       { id: "levy", name: "向部落征粮", desc: "向各部落摊派粮食充作军需。钱有了，人心要掉一点。", fx: { money: 5, people: -3 } },
       { id: "stock", name: "屯粮备战", desc: "趁商路还没断，把粮食和火药先囤进先知镇。", fx: { money: -4, army: 2, people: 2 } }
     ],
     military: [
+      { id: "ambush", name: "截击赫尔辎重", desc: "仅 T26—37：1812 年 8 月布朗斯敦与马古阿加两次截击赫尔的辎重队，缴获有限——比直接袭扰补给线差一截（金钱 +1、军队 +1、民心 −1）。", fx: { money: 1, army: 1, people: -1 } },
       { id: "drill", name: "操练战士", desc: "整队操练，把猎手练成战士。", fx: { money: -5, army: 5 } },
       { id: "recruit", name: "招募战士", desc: "到各村招募青壮入伍。来得快，但新兵离家，村里要掉点人心。", fx: { money: -6, army: 6, people: -2 } },
       { id: "patrol", name: "巡逻村寨", desc: "战士分队巡逻各村寨，防美军袭扰，也让村里人安心——这是唯一一个又加军队又加民心的军事行动。", fx: { money: -4, army: 3, people: 2 } },
@@ -191,16 +198,42 @@
     if (fx.defense) S.defense = Math.max(0, Math.min(5, S.defense + fx.defense));
     return delta;
   }
-  /* 毛皮贸易收益：T1—24 卖 7 金，T25—48 卖 5 金，T49 起 3 金（与 sim.fur_yield 一致） */
+  /* 毛皮贸易收益：T1—24 卖 7 金，T25—48 卖 4 金，T49 起 2 金（与 sim.fur_yield 一致） */
   function furYield(turn) {
     if (turn <= 24) return 7;
-    if (turn <= 48) return 5;
-    return 3;
+    if (turn <= 48) return 4;
+    return 2;
+  }
+  /* 行动随回合变化（与 sim.py 同一套数值、同名函数；第 1 章 T1-4 冻结）。
+     章节：1 T1-4 先知镇与提佩卡诺；2 T5-25 招募盟友与美国收买；
+     3 T26-37 宣战、入侵与底特律；4 T38-57 昆斯顿与约克被烧；
+     5 T58-73 梅格斯堡、伊利湖与泰晤士河。 */
+  var CHAPTERS = [
+    [1, 4, "先知镇与提佩卡诺"],
+    [5, 25, "招募盟友与美国收买"],
+    [26, 37, "宣战、入侵与底特律"],
+    [38, 57, "昆斯顿与约克被烧"],
+    [58, 73, "梅格斯堡、伊利湖与泰晤士河"]
+  ];
+  var AMBUSH_START = 26, AMBUSH_END = 37;
+  var RAID_LOCK_START = 30, RAID_LOCK_END = 33;
+  var PATROL_WEAK_START = 38, PATROL_WEAK_END = 57;
+  var DRILL_WEAK_START = 58, DRILL_WEAK_END = 73;
+  var RELIEF_WEAK_START = 58, RELIEF_WEAK_END = 73;
+  function chapterName(turn) {
+    for (var i = 0; i < CHAPTERS.length; i++) {
+      if (turn >= CHAPTERS[i][0] && turn <= CHAPTERS[i][1]) return CHAPTERS[i][2];
+    }
+    return "";
   }
   function effectiveFx(a) {
     var fx = {};
     for (var k in a.fx) fx[k] = a.fx[k];
     if (a.id === "fur") fx.money = furYield(S.turn);
+    /* 每行动每窗口只改一个数字，窗口外恢复原值 */
+    if (a.id === "patrol" && S.turn >= PATROL_WEAK_START && S.turn <= PATROL_WEAK_END) fx.people = 1;
+    if (a.id === "drill" && S.turn >= DRILL_WEAK_START && S.turn <= DRILL_WEAK_END) fx.army = 4;
+    if (a.id === "relief" && S.turn >= RELIEF_WEAK_START && S.turn <= RELIEF_WEAK_END) fx.people = 5;
     return fx;
   }
   /* 溢出封顶：任一行动只要包含对已满军队/外交的正收益即置灰禁用（与 sim.capped_keys 一致：已达 100） */
@@ -230,9 +263,19 @@
     });
     return score;
   }
-  /* 禁酒行动：禁酒令打出后锁定（与 sim.action_unlocked 一致） */
+  /* 显示名：改名跟着数字变化走，窗口外恢复原名（与 sim.action_display_name 一致） */
+  function actionDisplayName(a) {
+    if (a.id === "patrol" && S.turn >= PATROL_WEAK_START && S.turn <= PATROL_WEAK_END) return "村口巡逻";
+    if (a.id === "drill" && S.turn >= DRILL_WEAK_START && S.turn <= DRILL_WEAK_END) return "败退中的操练";
+    if (a.id === "relief" && S.turn >= RELIEF_WEAK_START && S.turn <= RELIEF_WEAK_END) return "粮见底的赈济";
+    return a.name;
+  }
+  /* 禁酒行动：禁酒令打出后锁定；截击仅 T26-37；袭扰 T30-33 上锁
+     （与 sim.action_unlocked 一致） */
   function actionUnlocked(a) {
     if (a.id === "ban" && S.prohibition) return false;
+    if (a.id === "ambush" && !(S.turn >= AMBUSH_START && S.turn <= AMBUSH_END)) return false;
+    if (a.id === "raid" && S.turn >= RAID_LOCK_START && S.turn <= RAID_LOCK_END) return false;
     return true;
   }
   function visibleActions(catKey) {
@@ -273,16 +316,16 @@
     if (posParts.length) return names + "，只给" + posParts.join("、");
     return names + "，已满项不生效";
   }
-  /* 威士忌：禁酒令生效 → 民心 +3、金钱 −3（维持费）；本回合禁酒行动 → 无损耗；否则民心 −2、军队 −1 */
+  /* 威士忌：禁酒令生效 → 民心 +3、金钱 −5（维持费）；本回合禁酒行动 → 无损耗；否则民心 −3、军队 −1 */
   function whiskeyFx() {
-    if (S.prohibition) return { people: 3, money: -3 };
+    if (S.prohibition) return { people: 3, money: -5 };
     if (S.banThisTurn) return {};
     return { people: -2, army: -1 };
   }
   function whiskeyLabel() {
-    if (S.prohibition) return "禁酒令生效 · 每回合 民心 +3、金钱 −3（维持费）";
+    if (S.prohibition) return "禁酒令生效 · 每回合 民心 +3、金钱 −5（维持费）";
     if (S.banThisTurn) return "本回合已禁酒 · 威士忌进不了村子";
-    return "白人卖酒 · 每回合 民心 −2、军队 −1（禁酒可挡）";
+    return "白人卖酒 · 每回合 民心 −3、军队 −1（禁酒可挡）";
   }
 
   /* ---------------- 渲染 ---------------- */
@@ -303,7 +346,7 @@
       box.appendChild(div);
     });
     $("dateLabel").textContent = fmtDate(S.turn);
-    $("turnLabel").textContent = "第 " + S.turn + " / 73 回合 · 一回合十天";
+    $("turnLabel").textContent = "第 " + S.turn + " / 73 回合 · 一回合十天 · " + chapterName(S.turn);
     $("whiskeyLabel").textContent = whiskeyLabel();
     /* 先知镇防御：5 格方块逐格点亮 */
     var blocks = "";
@@ -393,7 +436,7 @@
     if (S.turn < 73 && !S.over) {
       var nt = S.turn + 1;
       var proj = { money: s.money, people: s.people, army: s.army, diplo: s.diplo };
-      var wfN = S.prohibition ? { people: 3, money: -3 } : { people: -2, army: -1 };
+      var wfN = S.prohibition ? { people: 3, money: -5 } : { people: -3, army: -1 };
       ["money", "people", "army", "diplo"].forEach(function (k) { if (wfN[k]) proj[k] += wfN[k]; });
       var nfx = eventFxForTurn(nt);
       ["money", "people", "army", "diplo"].forEach(function (k) { if (nfx[k]) proj[k] += nfx[k]; });
@@ -420,7 +463,7 @@
   }
   var TIPS = {
     1: { title: "第 1 回合 · 开局三件套", text: "内政「毛皮贸易」（现在卖 7 金，越往后越少）｜军事「加固先知镇」（防御 2→3 格，第 4 回合提佩卡诺之战就靠它）｜外交「联络部落」（−3 金换 4 外交，还回 2 民心，部落联盟牌要满 3 个）" },
-    2: { title: "第 2 回合 · 酒在漏血", text: "白人卖酒每回合自动扣民心 −2、军队 −1，不是你点错了。内政「禁酒」能挡一回合（−4 金、民心 +3），但占行动点；长远看要打出隐藏的禁酒令。军事继续「巡逻村寨」（−4 金，军队 +3、民心 +2，又加兵又回血）" },
+    2: { title: "第 2 回合 · 酒在漏血", text: "白人卖酒每回合自动扣民心 −3、军队 −1，不是你点错了。内政「禁酒」能挡一回合（−4 金、民心 +3），但占行动点；长远看要打出隐藏的禁酒令。军事继续「巡逻村寨」（−4 金，军队 +3、民心 +2，又加兵又回血）" },
     3: { title: "第 3 回合 · 提佩卡诺前夜", text: "下回合就是提佩卡诺之战：防御 ≥3 格守住（军队 −3、民心 −2），<3 格镇子被烧（军队 −6、民心 −6、防御 −1）。这回合军事必须点「加固先知镇」把防御补到 3 格" },
     11: { title: "第 11 回合 · 收买要来了", text: "下回合美国人要来收买你：接受 +8 金、民心 −5，但部落联盟牌永远打不出去；拒绝 +2 民心，联盟的路才通。想清楚再点" }
   };
@@ -566,9 +609,9 @@
     var note = eventNote(ev);
     if (note) html += '<div class="fx-line">' + note + "</div>";
     var wf = whiskeyFx();
-    if (S.prohibition) html += '<div class="fx-line">威士忌：禁酒令生效，<span class="pos">民心 +3</span>、<span class="neg">金钱 −3</span>（维持费，在你行动之后结算）</div>';
+    if (S.prohibition) html += '<div class="fx-line">威士忌：禁酒令生效，<span class="pos">民心 +3</span>、<span class="neg">金钱 −5</span>（维持费，在你行动之后结算）</div>';
     else if (S.banThisTurn) html += '<div class="fx-line">威士忌：本回合已禁酒，无损耗。</div>';
-    else html += '<div class="fx-line">威士忌损耗：<span class="neg">民心 −2、军队 −1</span>（在你行动之后结算；禁酒可挡）</div>';
+    else html += '<div class="fx-line">威士忌损耗：<span class="neg">民心 −3、军队 −1</span>（在你行动之后结算；禁酒可挡）</div>';
     if (S.turn < 73) {
       var nxt = getEvent(S.turn + 1);
       html += '<div class="fx-line">下回合预告 · ' + fmtDate(S.turn + 1) + "：" + nxt.title + "</div>";
@@ -643,7 +686,7 @@
         var disabled = blocked && !fallback;
         var fullNames = overflowKeys(a).map(function (k) { return STAT_NAME[k]; }).join("、");
         opts += '<button type="button" class="opt' + (cant ? " cant" : "") + (disabled ? " blocked" : "") + (fallback ? " fallback" : "") + '" data-cat="' + cat.key + '" data-id="' + a.id + '" aria-pressed="' + (picked === a.id) + '"' + ((disabled || choicePending()) ? " disabled" : "") + '>' +
-          '<span class="on">' + a.name + '</span><span class="od">' + a.desc + "</span>" +
+          '<span class="on">' + actionDisplayName(a) + '</span><span class="od">' + a.desc + "</span>" +
           '<span class="chips">' + chips + "</span>" +
           actionPreview(cat.key, a) +
           '<span class="afford-warn">注意：这一手会让国库跌破 0</span>' +
@@ -651,6 +694,15 @@
           (fallback ? '<span class="fallback-note">本类行动全部已满，此为其他收益最大的一个：' + fallbackLabel(a) + '（已满项收益不生效）</span>' : "") + '</button>';
       });
       opts += "</div>";
+      /* 上锁提示：T30-33 袭扰被锁时告诉玩家为什么不见了；T26-37
+         截击出现时说明它只在这一章 */
+      if (cat.key === "military") {
+        if (S.turn >= RAID_LOCK_START && S.turn <= RAID_LOCK_END) {
+          opts += '<div class="lock-hint">袭扰美军补给已锁（T30—33）：赫尔困守底特律城内，暂无补给队可袭——可用「截击赫尔辎重」顶上。</div>';
+        } else if (S.turn >= AMBUSH_START && S.turn <= AMBUSH_END) {
+          opts += '<div class="lock-hint">「截击赫尔辎重」只在 T26—37 出现：趁赫尔的辎重队还在路上。</div>';
+        }
+      }
       wrap.innerHTML = head + opts;
       box.appendChild(wrap);
     });
@@ -729,19 +781,19 @@
         reqLi(S.alliance, "部落联盟已立（" + (S.alliance ? "已立" : "未立") + "）") +
         reqLi(S.prophet, "先知支持（" + (S.prophet ? "已争取" : "未争取：外交行动「争取先知支持」") + "）") + "</ul>";
     } else if (S.prohibition) {
-      html += '<p class="ge"><b>禁酒令已打出。</b>禁酒持续生效，不用每回合花内政行动——等于每回合多 1 个行动点。每回合民心 +3、军队稳定，维持费金钱 −3。内政「禁酒」已锁定。</p>';
+      html += '<p class="ge"><b>禁酒令已打出。</b>禁酒持续生效，不用每回合花内政行动——等于每回合多 1 个行动点。每回合民心 +3、军队稳定，维持费金钱 −5。内政「禁酒」已锁定。</p>';
     } else {
-      html += '<p class="ge">禁酒令一旦打出，禁酒持续生效，不用每回合花内政行动，等于每回合多 1 个行动点。民心 +3，军队稳定，但每回合要花 3 金维持，毛皮换酒的收入也没了。</p><ul class="reqs">' +
+      html += '<p class="ge">禁酒令一旦打出，禁酒持续生效，不用每回合花内政行动，等于每回合多 1 个行动点。民心 +3，军队稳定，但每回合要花 5 金维持，毛皮换酒的收入也没了。</p><ul class="reqs">' +
         reqLi(true, "部落联盟已立") +
         reqLi(true, "先知已支持") +
         reqLi(S.stats.people >= 55, "民心 ≥55（现 " + S.stats.people + " / 100）") +
         reqLi(S.stats.money >= 6, "打出成本：金钱 ≥6（现 " + S.stats.money + " / 100）") + "</ul>";
-      if (prohibitionReady()) html += '<div class="req-missing ok">✓ 条件已齐，可以打出（金钱 −6，之后每回合民心 +3、金钱 −3）。</div>';
+      if (prohibitionReady()) html += '<div class="req-missing ok">✓ 条件已齐，可以打出（金钱 −6，之后每回合民心 +3、金钱 −5）。</div>';
     }
     if (!S.prohibition && revealed) {
       html += '<button type="button" class="gbtn" id="prohibitionBtn"' + (prohibitionReady() ? "" : " disabled") + ">打出 · 金钱 −6，禁酒持续生效（不占行动点）</button>";
     } else if (S.prohibition) {
-      html += '<div class="used-note">已打出 · 第 ' + S.prohibitionTurn + " 回合颁布，每回合民心 +3、金钱 −3</div>";
+      html += '<div class="used-note">已打出 · 第 ' + S.prohibitionTurn + " 回合颁布，每回合民心 +3、金钱 −5</div>";
     }
     html += "</div>";
     tray.innerHTML = html;
@@ -770,7 +822,7 @@
       if (!prohibitionReady()) return;
       S.stats.money -= 6;
       S.prohibition = true; S.prohibitionTurn = S.turn;
-      pushLog('<span class="lt">打出卡牌「禁酒令」</span><br /><span class="neg">金钱 −6</span>——先知当众摔了酒坛：从今天起，联盟里不许再有威士忌。此牌不占行动点；之后每回合民心 +3、金钱 −3，内政「禁酒」锁定。');
+      pushLog('<span class="lt">打出卡牌「禁酒令」</span><br /><span class="neg">金钱 −6</span>——先知当众摔了酒坛：从今天起，联盟里不许再有威士忌。此牌不占行动点；之后每回合民心 +3、金钱 −5，内政「禁酒」锁定。');
       renderAll(null);
     });
   }
@@ -791,7 +843,7 @@
     var all = true;
     CATS.forEach(function (c) {
       var a = S.sel[c.key] ? actionName(c.key, S.sel[c.key]) : null;
-      if (a) names.push(c.name + "「" + a.name + "」"); else all = false;
+      if (a) names.push(c.name + "「" + actionDisplayName(a) + "」"); else all = false;
       var slot = $("slot-" + c.key);
       if (slot) { slot.textContent = c.name + (a ? " ●" : " ○"); slot.className = "ap-slot" + (a ? " filled" : ""); }
     });
@@ -853,10 +905,10 @@
         totalDelta.people += 1;
         note += "。<span class=\"pos\">溢出转化：军队/外交已近上限，溢出部分转为民心 +1</span>，不浪费。";
       }
-      lines.push(c.name + "「" + a.name + "」" + (plainFx(fx) ? "：" + fxText(fx) : "") + note);
+      lines.push(c.name + "「" + actionDisplayName(a) + "」" + (plainFx(fx) ? "：" + fxText(fx) : "") + note);
     });
 
-    /* 2) 威士忌（禁酒令生效 → 民心 +3、金钱 −3；本回合禁酒 → 无损耗；否则民心 −2、军队 −1） */
+    /* 2) 威士忌（禁酒令生效 → 民心 +3、金钱 −5；本回合禁酒 → 无损耗；否则民心 −3、军队 −1） */
     var wf = whiskeyFx();
     if (S.prohibition) {
       var wd = applyFx(wf);
@@ -1029,13 +1081,13 @@
     S.over = true;
     var s = S.stats;
     var total = s.money + s.people + s.army + s.diplo;
-    /* T73 评级线：根基已固 ≥337 · 勉强稳住 278—336 · 根基不稳 <278（束搜索最优 397 的 85%/70%） */
+    /* T73 评级线：根基已固 ≥304 · 勉强稳住 250—303 · 根基不稳 <250（束搜索最优 358 的 85%/70% 下取整） */
     var TIERS = [
       { name: "根基已固", summary: "73 回合走完，两年的威士忌、宣战、败退与最后的决战都没能放散这个联盟。国库有余粮、先知镇还在、部落围着火堆没散——你把原本的命运链，一环一环全掰断了。" },
       { name: "勉强稳住", summary: "73 回合走完，联盟还在你手里，泰晤士河边你活下来了——但账面并不宽裕。这一局是熬过来的，不是赢过来的。" },
       { name: "根基不稳", summary: "73 回合走完，你活着，联盟也还在，但根基并不稳，有短板已经见了底。活下去是真的，代价也是真的。" }
     ];
-    var baseIdx = total >= 337 ? 0 : (total >= 278 ? 1 : 2);
+    var baseIdx = total >= 304 ? 0 : (total >= 250 ? 1 : 2);
     var SHORT_LINE = { money: 1, people: 20, army: 20, diplo: 20 };
     var names = { money: "金钱", people: "民心", army: "军队", diplo: "外交" };
     var shorts = [];
@@ -1073,7 +1125,7 @@
       (S.alliance ? "（联盟已立）" : S.allianceLost ? "（联盟已散）" : "（联盟未立）") +
       (S.muskets ? "；英国火枪已到手" : "") + (S.prohibition ? "；禁酒令已颁布" : "") +
       "；提佩卡诺：<b>" + (S.tippecanoeOutcome === "held" ? "守住" : S.tippecanoeOutcome === "burned" ? "被烧" : "—") + "</b>" +
-      "。评级线：根基已固 ≥337 · 勉强稳住 278—336 · 根基不稳 &lt;278；短板线：金钱 &lt;1、民心 / 军队 / 外交任一项 &lt;20 触发短板，只降一档、不叠加。" +
+      "。评级线：根基已固 ≥304 · 勉强稳住 250—303 · 根基不稳 &lt;250；短板线：金钱 &lt;1、民心 / 军队 / 外交任一项 &lt;20 触发短板，只降一档、不叠加。" +
       " 尾声缴获预览：军队 " + s.army + " → " + batches + " 批枪炮补给，外交 " + s.diplo + (s.diplo >= 50 ? " ≥50 留得住" : " &lt;50 留不住") + "，预计留 " + kept + " 批（尾声分 +5/批，不计入主线评级）。";
     var nc = document.querySelector("#endScreen .next-chapter");
     if (nc) nc.innerHTML = "<b>尾声预告 · 攻占底特律（T74—T77）</b><br />泰晤士河活下来了，底特律就在眼前。1812 年 8 月，特库姆塞帮英国人拿下底特律，美军投降，缴获大量枪炮和补给——这一回，轮到你自己去拿。军队定缴多少（&lt;40: 0 批 · 40–59: 1 批 · 60–79: 2 批 · ≥80: 3 批），外交 ≥50 才留得住（每批 +5 分，单独记，不计入上面的主线评级）。尾声没有绝境求生。";
