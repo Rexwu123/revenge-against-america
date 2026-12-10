@@ -1,0 +1,612 @@
+{
+  "games_per_strategy": 12500,
+  "total_games": 100000,
+  "reasonable_games": 75000,
+  "reasonable_survived": 23616,
+  "reasonable_survival_rate": 0.3149,
+  "elapsed_s": 647.6,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 12500,
+      "survived": 5074,
+      "survival_rate": 0.4059,
+      "death_causes": {
+        "bankrupt": 1794,
+        "government_collapse": 1978,
+        "people_collapse": 3180,
+        "army_collapse": 439,
+        "diplo_collapse": 35
+      },
+      "median_death_turn": 95.0,
+      "card_rates": {
+        "tripoli": 0.9962,
+        "au": 0.9457,
+        "sirte": 0.9077
+      },
+      "card_rates_survivors": {
+        "tripoli": 1.0,
+        "au": 0.9992,
+        "sirte": 1.0
+      },
+      "actions_in_survivors": [
+        "ambush_prep",
+        "au_contact",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "militia_guard",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "un_appeal",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_action_counts": {
+        "mobilize_south": 6825,
+        "fortify": 5074,
+        "au_contact": 42053,
+        "mobilize_north": 6220,
+        "upgrade": 17460,
+        "relief": 173739,
+        "un": 36376,
+        "tax": 185554,
+        "raid_supply": 370619,
+        "negotiate": 375856,
+        "industry": 145210,
+        "drill": 108851,
+        "intel": 18950,
+        "soviet": 41571,
+        "ambush_prep": 15222,
+        "un_appeal": 2742,
+        "militia_guard": 322
+      },
+      "survivor_total_mean": 118.5,
+      "survivor_total_max": 225,
+      "survivor_final_mean": {
+        "money": 15.2,
+        "people": 23.2,
+        "army": 29.9,
+        "diplo": 50.1
+      },
+      "rescue_rate": 0.5526,
+      "epilogue_grades": {
+        "反击主力": 109,
+        "全身而退": 3871,
+        "留了个念想": 920,
+        "到手又丢了": 174
+      }
+    },
+    {
+      "strategy": "tripoli_first",
+      "games": 12500,
+      "survived": 5093,
+      "survival_rate": 0.4074,
+      "death_causes": {
+        "people_collapse": 1976,
+        "bankrupt": 2955,
+        "government_collapse": 1987,
+        "diplo_collapse": 30,
+        "army_collapse": 459
+      },
+      "median_death_turn": 95,
+      "card_rates": {
+        "tripoli": 0.998,
+        "au": 0.9269,
+        "sirte": 0.8886
+      },
+      "card_rates_survivors": {
+        "tripoli": 1.0,
+        "au": 0.9996,
+        "sirte": 1.0
+      },
+      "actions_in_survivors": [
+        "ambush_prep",
+        "au_contact",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "militia_guard",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "un_appeal",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_action_counts": {
+        "mobilize_south": 6592,
+        "fortify": 5093,
+        "au_contact": 39736,
+        "mobilize_north": 6122,
+        "upgrade": 16305,
+        "relief": 176859,
+        "un": 34920,
+        "tax": 183106,
+        "raid_supply": 367625,
+        "negotiate": 387854,
+        "industry": 146807,
+        "drill": 114961,
+        "intel": 15562,
+        "soviet": 38969,
+        "ambush_prep": 15280,
+        "un_appeal": 2445,
+        "militia_guard": 222
+      },
+      "survivor_total_mean": 120.5,
+      "survivor_total_max": 239,
+      "survivor_final_mean": {
+        "money": 14.7,
+        "people": 25.2,
+        "army": 29.0,
+        "diplo": 51.6
+      },
+      "rescue_rate": 0.5779,
+      "epilogue_grades": {
+        "全身而退": 3970,
+        "留了个念想": 875,
+        "到手又丢了": 149,
+        "反击主力": 97,
+        "大仇得报": 2
+      }
+    },
+    {
+      "strategy": "front_fortress",
+      "games": 12500,
+      "survived": 3060,
+      "survival_rate": 0.2448,
+      "death_causes": {
+        "people_collapse": 6390,
+        "army_collapse": 1147,
+        "government_collapse": 1527,
+        "bankrupt": 311,
+        "diplo_collapse": 65
+      },
+      "median_death_turn": 96.0,
+      "card_rates": {
+        "tripoli": 0.996,
+        "au": 0.9672,
+        "sirte": 0.0
+      },
+      "card_rates_survivors": {
+        "tripoli": 1.0,
+        "au": 0.9993,
+        "sirte": 0.0
+      },
+      "actions_in_survivors": [
+        "ambush_prep",
+        "au_contact",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "militia_guard",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "un_appeal",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_action_counts": {
+        "mobilize_north": 3955,
+        "fortify": 9234,
+        "negotiate": 222487,
+        "mobilize_south": 4491,
+        "relief": 104981,
+        "industry": 90375,
+        "raid_supply": 228467,
+        "drill": 61906,
+        "tax": 108318,
+        "upgrade": 10370,
+        "soviet": 26101,
+        "au_contact": 25912,
+        "un": 22575,
+        "ambush_prep": 1766,
+        "intel": 13271,
+        "un_appeal": 1774,
+        "militia_guard": 377
+      },
+      "survivor_total_mean": 95.5,
+      "survivor_total_max": 195,
+      "survivor_final_mean": {
+        "money": 14.5,
+        "people": 13.0,
+        "army": 26.9,
+        "diplo": 41.1
+      },
+      "rescue_rate": 0.6024,
+      "epilogue_grades": {
+        "全身而退": 2516,
+        "留了个念想": 304,
+        "到手又丢了": 196,
+        "反击主力": 44
+      }
+    },
+    {
+      "strategy": "tech_rush",
+      "games": 12500,
+      "survived": 3274,
+      "survival_rate": 0.2619,
+      "death_causes": {
+        "people_collapse": 6578,
+        "government_collapse": 1256,
+        "army_collapse": 895,
+        "bankrupt": 426,
+        "diplo_collapse": 71
+      },
+      "median_death_turn": 97.0,
+      "card_rates": {
+        "tripoli": 0.9888,
+        "au": 0.9606,
+        "sirte": 0.0
+      },
+      "card_rates_survivors": {
+        "tripoli": 1.0,
+        "au": 1.0,
+        "sirte": 0.0
+      },
+      "actions_in_survivors": [
+        "ambush_prep",
+        "au_contact",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "militia_guard",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "un_appeal",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_action_counts": {
+        "mobilize_south": 4828,
+        "upgrade": 11003,
+        "au_contact": 27477,
+        "mobilize_north": 4387,
+        "relief": 113551,
+        "fortify": 9277,
+        "un": 21363,
+        "tax": 116837,
+        "raid_supply": 242402,
+        "negotiate": 243207,
+        "industry": 94345,
+        "drill": 69644,
+        "intel": 13008,
+        "soviet": 27280,
+        "un_appeal": 1613,
+        "ambush_prep": 1318,
+        "militia_guard": 304
+      },
+      "survivor_total_mean": 100.0,
+      "survivor_total_max": 196,
+      "survivor_final_mean": {
+        "money": 14.6,
+        "people": 13.3,
+        "army": 28.7,
+        "diplo": 43.5
+      },
+      "rescue_rate": 0.6167,
+      "epilogue_grades": {
+        "留了个念想": 402,
+        "全身而退": 2601,
+        "到手又丢了": 211,
+        "反击主力": 60
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 12500,
+      "survived": 5097,
+      "survival_rate": 0.4078,
+      "death_causes": {
+        "people_collapse": 2094,
+        "bankrupt": 1578,
+        "army_collapse": 805,
+        "government_collapse": 2874,
+        "diplo_collapse": 52
+      },
+      "median_death_turn": 95,
+      "card_rates": {
+        "tripoli": 0.9967,
+        "au": 0.958,
+        "sirte": 0.9268
+      },
+      "card_rates_survivors": {
+        "tripoli": 1.0,
+        "au": 0.9998,
+        "sirte": 1.0
+      },
+      "actions_in_survivors": [
+        "ambush_prep",
+        "au_contact",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "militia_guard",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "un_appeal",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_action_counts": {
+        "mobilize_south": 6479,
+        "fortify": 5097,
+        "un": 42228,
+        "mobilize_north": 5894,
+        "upgrade": 17635,
+        "au_contact": 41988,
+        "relief": 175154,
+        "tax": 182721,
+        "raid_supply": 378415,
+        "negotiate": 370695,
+        "industry": 149646,
+        "drill": 102954,
+        "intel": 20132,
+        "soviet": 41443,
+        "ambush_prep": 15292,
+        "un_appeal": 3408,
+        "militia_guard": 501
+      },
+      "survivor_total_mean": 115.5,
+      "survivor_total_max": 225,
+      "survivor_final_mean": {
+        "money": 15.8,
+        "people": 25.6,
+        "army": 27.9,
+        "diplo": 46.2
+      },
+      "rescue_rate": 0.4639,
+      "epilogue_grades": {
+        "全身而退": 4088,
+        "留了个念想": 742,
+        "到手又丢了": 211,
+        "反击主力": 56
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 12500,
+      "survived": 2018,
+      "survival_rate": 0.1614,
+      "death_causes": {
+        "people_collapse": 8261,
+        "bankrupt": 1247,
+        "government_collapse": 621,
+        "army_collapse": 303,
+        "diplo_collapse": 50
+      },
+      "median_death_turn": 96.0,
+      "card_rates": {
+        "tripoli": 0.9947,
+        "au": 0.9598,
+        "sirte": 0.0
+      },
+      "card_rates_survivors": {
+        "tripoli": 1.0,
+        "au": 1.0,
+        "sirte": 0.0
+      },
+      "actions_in_survivors": [
+        "ambush_prep",
+        "au_contact",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "militia_guard",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "un_appeal",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_action_counts": {
+        "mobilize_south": 3349,
+        "fortify": 5883,
+        "negotiate": 143779,
+        "mobilize_north": 3024,
+        "raid_supply": 149098,
+        "relief": 67200,
+        "soviet": 18280,
+        "drill": 42507,
+        "tax": 71999,
+        "industry": 60264,
+        "un": 15084,
+        "au_contact": 17887,
+        "upgrade": 7098,
+        "intel": 9500,
+        "ambush_prep": 1114,
+        "un_appeal": 1306,
+        "militia_guard": 136
+      },
+      "survivor_total_mean": 100.2,
+      "survivor_total_max": 197,
+      "survivor_final_mean": {
+        "money": 12.7,
+        "people": 11.6,
+        "army": 32.6,
+        "diplo": 43.3
+      },
+      "rescue_rate": 0.8063,
+      "epilogue_grades": {
+        "全身而退": 1407,
+        "留了个念想": 387,
+        "到手又丢了": 185,
+        "反击主力": 38,
+        "大仇得报": 1
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 12500,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "people_collapse": 8079,
+        "bankrupt": 471,
+        "government_collapse": 903,
+        "army_collapse": 3043,
+        "diplo_collapse": 4
+      },
+      "median_death_turn": 64.0,
+      "card_rates": {
+        "tripoli": 0.0,
+        "au": 0.0,
+        "sirte": 0.0
+      },
+      "card_rates_survivors": {
+        "tripoli": null,
+        "au": null,
+        "sirte": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_action_counts": {},
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.7842,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 12500,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 11255,
+        "surrendered": 1245
+      },
+      "median_death_turn": 7.0,
+      "card_rates": {
+        "tripoli": 0.1794,
+        "au": 0.0017,
+        "sirte": 0.0091
+      },
+      "card_rates_survivors": {
+        "tripoli": null,
+        "au": null,
+        "sirte": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_action_counts": {},
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.9004,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "tripoli_first",
+      "front_fortress",
+      "tech_rush",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 75000,
+    "survived": 23616,
+    "survival_rate": 0.3149,
+    "card_rates": {
+      "tripoli": 0.9951,
+      "au": 0.953,
+      "sirte": 0.4538
+    },
+    "actions_in_survivors": [
+      "ambush_prep",
+      "au_contact",
+      "drill",
+      "fortify",
+      "industry",
+      "intel",
+      "militia_guard",
+      "mobilize_north",
+      "mobilize_south",
+      "negotiate",
+      "raid_supply",
+      "relief",
+      "soviet",
+      "tax",
+      "un",
+      "un_appeal",
+      "upgrade"
+    ],
+    "survivor_action_counts": {
+      "ambush_prep": 49992,
+      "au_contact": 195053,
+      "drill": 500823,
+      "fortify": 39658,
+      "industry": 686647,
+      "intel": 90423,
+      "militia_guard": 1862,
+      "mobilize_north": 29602,
+      "mobilize_south": 32564,
+      "negotiate": 1743878,
+      "raid_supply": 1736626,
+      "relief": 811484,
+      "soviet": 193644,
+      "tax": 848535,
+      "un": 172546,
+      "un_appeal": 13288,
+      "upgrade": 79871
+    },
+    "death_causes": {
+      "bankrupt": 8311,
+      "government_collapse": 10243,
+      "people_collapse": 28479,
+      "army_collapse": 4048,
+      "diplo_collapse": 303
+    },
+    "epilogue_grades": {
+      "反击主力": 404,
+      "全身而退": 18453,
+      "留了个念想": 3630,
+      "到手又丢了": 1126,
+      "大仇得报": 3
+    },
+    "action_count_in_survivors": 17
+  }
+}
