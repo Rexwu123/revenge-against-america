@@ -111,11 +111,11 @@ g = fresh(turn=10, army=-1)
 g.check_fail()
 check("rescue does not save army", not g.alive)
 
-check("grade high", sim.grade(317, 50, 50, 50, 50) == "根基已固")
-check("grade high-1", sim.grade(316, 50, 50, 50, 50) == "勉强稳住")
-check("grade mid", sim.grade(261, 50, 50, 50, 50) == "勉强稳住")
-check("grade low", sim.grade(260, 50, 50, 50, 50) == "根基不稳")
-check("grade short-board", sim.grade(317, 50, 50, 50, 10) == "勉强稳住")
+check("grade high", sim.grade(318, 50, 50, 50, 50) == "根基已固")
+check("grade high-1", sim.grade(317, 50, 50, 50, 50) == "勉强稳住")
+check("grade mid", sim.grade(262, 50, 50, 50, 50) == "勉强稳住")
+check("grade low", sim.grade(261, 50, 50, 50, 50) == "根基不稳")
+check("grade short-board", sim.grade(318, 50, 50, 50, 10) == "勉强稳住")
 
 g = fresh(army=80, diplo=60)
 check("epilogue best", g.epilogue("capture") == ("大仇得报", 15))
@@ -207,26 +207,32 @@ for _t in range(1, sim.NUM_TURNS + 1):
             _ok_cards = False
 check("card-prereq actions never locked", _ok_cards)
 
-check("drill fx T85", sim.effective_fx("drill", 85) == (-3, 0, 3, 0))
-check("drill fx T102", sim.effective_fx("drill", 102) == (-3, 0, 3, 0))
-check("drill fx T84", sim.effective_fx("drill", 84) == (-3, 0, 4, 0))
-check("negotiate fx T70", sim.effective_fx("negotiate", 70) == (2, -1, 0, 2))
-check("negotiate fx T84", sim.effective_fx("negotiate", 84) == (2, -1, 0, 2))
-check("negotiate fx T69", sim.effective_fx("negotiate", 69) == (2, -1, 0, 3))
-check("negotiate fx T85", sim.effective_fx("negotiate", 85) == (2, -1, 0, 3))
+# 修订版：整训/交涉两条弱化已撤，恢复原值（原窗口内/边界/窗口外都查）
+check("drill fx restored T85", sim.effective_fx("drill", 85) == (-3, 0, 4, 0))
+check("drill fx restored T102", sim.effective_fx("drill", 102) == (-3, 0, 4, 0))
+check("drill fx restored T84", sim.effective_fx("drill", 84) == (-3, 0, 4, 0))
+check("negotiate fx restored T70", sim.effective_fx("negotiate", 70) == (2, -1, 0, 3))
+check("negotiate fx restored T84", sim.effective_fx("negotiate", 84) == (2, -1, 0, 3))
+check("negotiate fx restored T69", sim.effective_fx("negotiate", 69) == (2, -1, 0, 3))
+check("negotiate fx restored T85", sim.effective_fx("negotiate", 85) == (2, -1, 0, 3))
 check("industry fx T77", sim.effective_fx("industry", 77) == (3, 0, 0, -2))
 check("industry fx T102", sim.effective_fx("industry", 102) == (3, 0, 0, -2))
 check("industry fx T76", sim.effective_fx("industry", 76) == (6, 0, 0, -1))
 check("raid fx unchanged T77",
       sim.effective_fx("raid_supply", 77) == (3, -1, 2, -2))
 
-check("rename drill T85",
-      sim.action_display_name("drill", 85) == "空袭后的整训")
-check("rename drill T84",
+# 修订版：整训/交涉改名随效果变化一并删除，全程原名
+check("no rename drill T85",
+      sim.action_display_name("drill", 85) == "整训正规军")
+check("no rename drill T102",
+      sim.action_display_name("drill", 102) == "整训正规军")
+check("no rename drill T84",
       sim.action_display_name("drill", 84) == "整训正规军")
-check("rename negotiate T70",
-      sim.action_display_name("negotiate", 70) == "内战期的华盛顿交涉")
-check("rename negotiate T69",
+check("no rename negotiate T70",
+      sim.action_display_name("negotiate", 70) == "与华盛顿交涉")
+check("no rename negotiate T84",
+      sim.action_display_name("negotiate", 84) == "与华盛顿交涉")
+check("no rename negotiate T69",
       sim.action_display_name("negotiate", 69) == "与华盛顿交涉")
 check("rename industry T77",
       sim.action_display_name("industry", 77) == "内战后的石油出口")
@@ -248,12 +254,13 @@ for _t in range(1, 20):
             _frozen = False
 check("chapter 1 frozen T1-19", _frozen)
 
-# 评级边界（新线 = ⌊0.85×374⌋/⌊0.70×374⌋ = 317/261，改后束搜索最优 374，
-# zero 模式，宽 5,000/10,000 两次取较高者；基线束最优 379/383）
-check("grade hi", sim.grade(317, 50, 50, 50, 50) == "根基已固")
-check("grade hi-1", sim.grade(316, 50, 50, 50, 50) == "勉强稳住")
-check("grade lo", sim.grade(261, 50, 50, 50, 50) == "勉强稳住")
-check("grade lo-1", sim.grade(260, 50, 50, 50, 50) == "根基不稳")
+# 评级边界（修订版新线 = ⌊0.85×375⌋/⌊0.70×375⌋ = 318/262，改后束搜索
+# 最优 375，zero 模式，宽 5,000 最优 374、宽 10,000 最优 375 取较高者；
+# 基线束最优 379/383）
+check("grade hi", sim.grade(318, 50, 50, 50, 50) == "根基已固")
+check("grade hi-1", sim.grade(317, 50, 50, 50, 50) == "勉强稳住")
+check("grade lo", sim.grade(262, 50, 50, 50, 50) == "勉强稳住")
+check("grade lo-1", sim.grade(261, 50, 50, 50, 50) == "根基不稳")
 
 for strategy in sim.REASONABLE + ["no_cards", "random"]:
     r = sim.run_game(strategy, 7)
